@@ -46,14 +46,14 @@ a {
   color: inherit;
   text-underline-offset: 4px;
 }
+input {
+  accent-color: var(--accent);
+}
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--warm);
   outline-offset: 4px;
-}
-input {
-  accent-color: var(--accent);
 }
 .topbar,
 main,
@@ -261,6 +261,10 @@ h1 em {
   padding: 0 17px;
   border-right: 1px solid var(--line);
 }
+.story-data > div {
+  padding: 12px 17px 0;
+  border-right: 1px solid var(--line);
+}
 .telemetry > div:last-child {
   border: 0;
 }
@@ -400,6 +404,11 @@ kbd {
   padding: 10px 0;
   border-radius: 0;
 }
+.chart-panel > p {
+  font-size: 9px;
+  color: var(--muted);
+  margin: 3px 0;
+}
 .experiment p:last-child {
   font-size: 10px;
   line-height: 1.6;
@@ -448,11 +457,6 @@ kbd {
   width: 100%;
   aspect-ratio: 1080 / 230;
 }
-.chart-panel > p {
-  font-size: 9px;
-  color: var(--muted);
-  margin: 3px 0;
-}
 .field-notes {
   margin: 40px 0;
   padding-top: 26px;
@@ -487,6 +491,14 @@ footer {
   justify-content: space-between;
   font-size: 9px;
   letter-spacing: 0.5px;
+}
+.story-data span {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 6px;
 }
 .muted,
 footer > span:last-child {
@@ -643,41 +655,30 @@ footer > span:last-child {
   body {
     font-size: 16px;
   }
+  kbd,
+  footer,
   .eyebrow,
   .about-link,
-  .guide p,
   .view-heading,
-  .scene-label small,
-  #goal,
   .legend,
-  .telemetry span,
-  .telemetry small,
-  .control-panel label,
   .range-ends,
-  kbd,
   .control-note,
   .primary,
   .secondary-actions,
-  .secondary-actions button,
-  .experiment .eyebrow,
-  .experiment button,
-  .experiment p:last-child,
+  .guide p,
+  .scene-label small,
+  .scene-label span,
+  .telemetry span,
+  .telemetry small,
+  .control-panel label,
   .chart-heading > span,
   .chart-panel > p,
-  .field-notes p:not(.eyebrow),
-  footer,
-  .guide p,
-  .scene-label span,
-  .legend,
-  .telemetry span,
-  .control-panel label,
-  .control-note,
-  .experiment p:last-child,
-  .experiment button,
-  .range-ends,
   .secondary-actions button,
-  .chart-heading > span,
-  .field-notes p:not(.eyebrow) {
+  .experiment button,
+  .experiment .eyebrow,
+  .experiment p:last-child,
+  .field-notes p:not(.eyebrow),
+  #goal {
     font-size: 14px;
     letter-spacing: 0.4px;
   }
@@ -772,6 +773,12 @@ footer > span:last-child {
   font-size: 24px;
   margin: 0 0 12px;
 }
+.rs-intro p:not(.eyebrow) {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin: 0;
+}
 #story-text p {
   font-size: 14px;
   line-height: 1.65;
@@ -854,20 +861,8 @@ footer > span:last-child {
   padding: 4px 8px 18px;
   border-top: 1px solid var(--line);
 }
-.story-data > div {
-  padding: 12px 17px 0;
-  border-right: 1px solid var(--line);
-}
 .story-data > div:nth-child(3n) {
   border: 0;
-}
-.story-data span {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 1.4px;
-  font-weight: 600;
-  color: var(--muted);
-  margin-bottom: 6px;
 }
 .story-data strong {
   font: 24px var(--serif);
@@ -966,12 +961,6 @@ body[data-mode="story"] #chart-key {
 }
 .rs-intro h2 em {
   color: var(--accent);
-}
-.rs-intro p:not(.eyebrow) {
-  font-size: 13px;
-  line-height: 1.75;
-  color: var(--muted);
-  margin: 0;
 }
 .rs-views {
   display: grid;
