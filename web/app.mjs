@@ -903,6 +903,8 @@ const gate = {
     const r = scene.getBoundingClientRect();
     return { w: r.width || 1, h: r.height || 1 };
   },
+  // The hint and the logical size are in the scene canvas; without this the check maps them onto the widest canvas.
+  canvas: () => scene,
   scene: () =>
     !engine
       ? 'loading'
