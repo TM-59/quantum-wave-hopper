@@ -224,6 +224,8 @@ async function playStory(page, choices, shots = [], tap = false) {
   const seen = new Set();
   /** @type {{ id: string, banner: boolean, kind: number, cls: string | null }[]} */
   const heavySeen = [];
+  /** @type {Record<string, boolean>} */
+  const reached = {};
   for (let guard = 0; guard < 600; guard++) {
     const s = await storySnapshot(page);
     if (s.sceneId) {
@@ -234,6 +236,8 @@ async function playStory(page, choices, shots = [], tap = false) {
             page,
             `story-${s.sceneId === 'dawn' ? (choices.fall ? 'dawn-cells' : 'dawn-whole') : s.sceneId}`,
           );
+        // #68 A1: a seal that opens a light scene covers the view over it.
+        if (['frost', 'radio'].includes(s.sceneId)) reached[s.sceneId] = s.reachShown;
         if (['letter', 'fall', 'dark'].includes(s.sceneId)) {
           heavySeen.push({
             id: s.sceneId,
@@ -243,7 +247,16 @@ async function playStory(page, choices, shots = [], tap = false) {
           });
         }
       }
-      if (s.sceneId === 'dawn') return { s, seen: [...seen], heavySeen };
+      if (s.sceneId === 'dawn') {
+        const tally = await page.evaluate(() =>
+          [...document.querySelectorAll('.tally-row')].map((row) => [
+            row.className,
+            row.querySelector('.tally-value')?.textContent ?? '',
+          ]),
+        );
+        const meter = await page.locator('#meter').isVisible();
+        return { s, seen: [...seen], heavySeen, reached, tally, meter };
+      }
       const option =
         s.sceneId === 'frost' ? choices.frost : s.sceneId === 'fall' ? choices.fall : 0;
       const button = page.locator('#story-options button').nth(option);
@@ -594,6 +607,22 @@ async function run() {
     "the story hides the solver's share",
   );
   await capture(page, 'story-night');
+  {
+    // #69 A2: the corner meter while a night runs.
+    const m = await page.evaluate(() => {
+      const box = document.querySelector('#meter');
+      return {
+        shown: box instanceof HTMLElement && !box.hidden,
+        pips: [...document.querySelectorAll('.meter-pip')]
+          .map((p) => p.getAttribute('data-state'))
+          .join(),
+      };
+    });
+    check(
+      m.shown && m.pips === 'now,next,next,next,next',
+      `the corner meter on night 1 (${JSON.stringify(m)})`,
+    );
+  }
   const whole = await playStory(page, { frost: 1, fall: 0 }, [
     'frost',
     'radio',
@@ -618,6 +647,25 @@ async function run() {
   check(
     whole.s.heavyLog.every((h) => !h.bannerShown),
     'no banner on screen when a heavy scene opens',
+  );
+  check(whole.reached.frost && whole.reached.radio, 'seals cover the view (frost, radio)');
+  check(
+    whole.s.heavyLog.every((h) => !h.reachShown),
+    'no success layer when a heavy scene opens',
+  );
+  check(
+    whole.s.reachLog.filter((r) => r.kind === 'ok').length === whole.s.fs.loud &&
+      whole.s.reachLog.filter((r) => r.kind === 'fail').length === whole.s.fs.failures,
+    `one success per seal, one amber frame per failed check (${JSON.stringify(whole.s.reachLog)})`,
+  );
+  check(
+    whole.tally.length === 5 &&
+      whole.tally[0][1] === '5/5' &&
+      whole.tally[1][1] === String(whole.s.fs.shots) &&
+      String(whole.tally[4][0]).includes('cost') &&
+      whole.tally[4][1] === String(whole.s.fs.failures) &&
+      !whole.meter,
+    `dawn sums up gains and costs from the C nights (${JSON.stringify(whole.tally)})`,
   );
   await page.locator('#story-options button').first().click();
   s = await snapshot(page);
