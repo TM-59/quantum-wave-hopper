@@ -566,7 +566,7 @@ footer > span:last-child {
     gap: 22px;
   }
   .scene canvas {
-    aspect-ratio: 1.3;
+    aspect-ratio: 0.65;
   }
   .scene-label {
     max-width: 80%;
