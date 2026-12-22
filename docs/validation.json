@@ -1,6 +1,6 @@
 {
-  "checks": 163,
-  "seconds": 154.010815989,
+  "checks": 173,
+  "seconds": 172.270307055,
   "equivalence": {
     "rows": 102,
     "columns": 25,
@@ -35,7 +35,7 @@
   },
   "low": {
     "height": 0.3,
-    "pRight": 0.826993902049895
+    "pRight": 0.8269939020498953
   },
   "twoBarriers": {
     "e1": 0.15815141254176135,
@@ -45,7 +45,7 @@
     "onResonance": {
       "pRight": 0.5026447477277787,
       "theory": 0.5013355059734005,
-      "wellPeak": 0.3359778807251776,
+      "wellPeak": 0.375660315849441,
       "time": 822.6500000000001
     },
     "offResonance": {
@@ -67,7 +67,7 @@
     "visibility": 0.999319954994719,
     "visibilityTheory": 0.9999065652937394,
     "through": 0.22774888863212955,
-    "particles": 2400,
+    "particles": 2375,
     "watchedVisibility": 0.14132367532555665,
     "oneSlitVisibility": 0.16526725271175854
   },
