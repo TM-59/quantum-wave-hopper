@@ -888,6 +888,17 @@ async function run() {
     ),
     '375px keeps the music button inside the top bar',
   );
+  // #86: a narrow landscape phone keeps the wide observatory, so it fits in the screen height.
+  await mobile.setViewportSize({ width: 667, height: 375 });
+  await mobile.clock.runFor(100);
+  const flat = await mobile.evaluate(() => {
+    const r = document.getElementById('scene')?.getBoundingClientRect();
+    return { h: r?.height ?? 0, vh: innerHeight };
+  });
+  check(
+    flat.h > 0 && flat.h <= flat.vh,
+    `667x375: the observatory is ${flat.h}px high in ${flat.vh}px`,
+  );
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.clock.runFor(100);
   // Phone legibility: every visible text at least 14 CSS px (DOM and canvas), in portrait and landscape.
