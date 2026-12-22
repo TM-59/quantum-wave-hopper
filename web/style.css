@@ -543,10 +543,14 @@ footer > span:last-child {
   }
   .topbar {
     height: 76px;
+    gap: 8px;
   }
   .brand {
     font-size: 14px;
     letter-spacing: 2px;
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
   .intro {
     display: block;
