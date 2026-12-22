@@ -71,7 +71,7 @@ bench: test_observer test_resonance test_slits
 	./test_slits --trace > build/slits-trace.csv
 
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/story.mjs web/resonance.mjs web/slits.mjs web/bgm.mjs web/i18n.mjs web/coach.mjs web/lessons.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/story.mjs web/resonance.mjs web/slits.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs dist/
 	mkdir -p dist/bgm
 	cp web/bgm/* dist/bgm/
 	mkdir -p dist/art

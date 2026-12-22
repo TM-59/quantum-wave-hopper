@@ -543,10 +543,14 @@ footer > span:last-child {
   }
   .topbar {
     height: 76px;
+    gap: 8px;
   }
   .brand {
     font-size: 14px;
     letter-spacing: 2px;
+    min-width: 0;
+    flex-wrap: wrap;
+    row-gap: 2px;
   }
   .intro {
     display: block;
@@ -566,7 +570,7 @@ footer > span:last-child {
     gap: 22px;
   }
   .scene canvas {
-    aspect-ratio: 1.3;
+    aspect-ratio: 0.65;
   }
   .scene-label {
     max-width: 80%;
@@ -689,6 +693,16 @@ footer > span:last-child {
     display: none;
   }
   .brand {
+    min-height: 44px;
+  }
+  label[for] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+  }
+  input[type="range"] {
     min-height: 44px;
   }
   .about-link,
@@ -1217,7 +1231,286 @@ body[data-mode="story"] #chart-key {
     min-width: 44px;
   }
 }
-/* The class rule above sets display; keep [hidden] winning for the card. */
+/* A1 (#68): a seal of The Far Side covers the wave view; a failed check frames it in amber, a pause in blue. */
+#reach {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  overflow: hidden;
+  text-align: center;
+}
+#reach[data-kind="ok"] {
+  background: radial-gradient(circle at 50% 45%, #fff6c8d0, #7fe0a855 38%, #0a0d2000 72%);
+}
+#reach[data-kind="fail"] {
+  box-shadow:
+    inset 0 0 0 6px #e0915a,
+    inset 0 0 60px #e0915a88;
+}
+#reach-big {
+  position: relative;
+  font:
+    800 clamp(34px, 7vw, 76px) / 1.05 system-ui,
+    sans-serif;
+  letter-spacing: 2px;
+  color: #fffbe6;
+  -webkit-text-stroke: 2px #1c5a3a;
+  text-shadow:
+    0 4px 0 #1c5a3a,
+    0 0 28px #ffe27a;
+}
+#reach[data-kind="fail"] #reach-big,
+#reach[data-kind="wait"] #reach-big {
+  font-size: clamp(24px, 4.4vw, 44px);
+  color: #ffd9bd;
+  -webkit-text-stroke: 1px #5a2c14;
+  text-shadow: 0 2px 0 #5a2c14;
+}
+#reach-sub {
+  position: relative;
+  font:
+    700 clamp(15px, 2.2vw, 22px) / 1.3 system-ui,
+    sans-serif;
+  color: #fff;
+  background: #0a0d20cc;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+#reach-rain {
+  position: absolute;
+  inset: 0;
+}
+.reach-piece {
+  position: absolute;
+  top: -8%;
+  width: 10px;
+  height: 18px;
+  border-radius: 2px;
+  background: #ffe27a;
+  transform: rotate(var(--turn));
+}
+.reach-piece[data-hue="1"] {
+  background: #7fe0a8;
+}
+.reach-piece[data-hue="2"] {
+  background: #6cc4ff;
+}
+.reach-piece[data-hue="3"] {
+  background: #ff8fb8;
+}
+#reach.run[data-kind="ok"] {
+  animation: reach-flash 1.8s ease-out both;
+}
+#reach.run[data-kind="fail"],
+#reach.run[data-kind="wait"] {
+  animation: reach-fade 1.4s ease-out both;
+}
+#reach.run[data-kind="ok"] #reach-big {
+  animation: reach-pop 1.8s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+#reach.run .reach-piece {
+  animation: reach-fall 1.3s ease-in both;
+}
+@keyframes reach-flash {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+    filter: brightness(1.8);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes reach-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes reach-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  25% {
+    transform: scale(1.12);
+  }
+  40%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes reach-fall {
+  to {
+    top: 108%;
+    transform: rotate(calc(var(--turn) + 540deg));
+  }
+}
+/* A2 (#69): the corner meter of The Far Side, bottom right of the wave view. */
+#meter {
+  position: absolute;
+  right: 12px;
+  bottom: 56px;
+  z-index: 2;
+  width: 190px;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #6cc4ff66;
+  border-radius: 8px;
+  background: #0a0d20d8;
+  pointer-events: none;
+  font:
+    700 13px / 1 system-ui,
+    sans-serif;
+  color: #e6ecff;
+}
+#meter-nights {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+.meter-pip {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  border: 1px solid #7fe0a8;
+}
+.meter-pip[data-state="done"] {
+  background: #7fe0a8;
+}
+.meter-pip[data-state="now"] {
+  background: linear-gradient(90deg, #7fe0a8 50%, transparent 50%);
+}
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meter-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.meter-icon.battery {
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7fe0a8 60%, #2a3360 60%);
+}
+.meter-icon.clock {
+  border: 2px solid #ffe27a;
+}
+.meter-icon.band {
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 30%, #ffe27a 30% 70%, transparent 70%);
+  border: 1px solid #ffe27a;
+}
+.meter-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: #2a3360;
+  overflow: visible;
+}
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: #ffe27a;
+}
+.meter-fill.power {
+  background: #7fe0a8;
+}
+#meter[data-red="true"] .meter-fill.power {
+  background: #ff7a6b;
+}
+.meter-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #ffe27a88;
+}
+#meter-share {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 3px solid #ff8fb8;
+}
+#meter-share[data-inside="true"] {
+  border-left-color: #7fe0a8;
+}
+@media (max-width: 720px), (max-height: 500px), (pointer: coarse) {
+  #meter {
+    width: 168px;
+    bottom: 48px;
+    font-size: 14px;
+  }
+  #meter-h {
+    font-size: 14px;
+  }
+}
+/* A3 (#70): gains and costs of the nights at dawn. */
+.tally {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid #7fe0a866;
+  border-radius: 8px;
+  background: #0b1a1688;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.tally-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font:
+    700 13px / 1.2 system-ui,
+    sans-serif;
+  letter-spacing: 1.4px;
+  color: #c6edd3;
+}
+.tally-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 4px;
+}
+.tally-value {
+  font:
+    800 30px / 1 system-ui,
+    sans-serif;
+  color: #9ff0bf;
+}
+.tally-row.cost .tally-value {
+  color: #ffc49a;
+}
+.tally-unit {
+  font-size: 14px;
+  color: #aab3c9;
+}
+.tally-name {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: #d8def0;
+}
+/* The id and class rules above set display; keep [hidden] winning for the success layer, the meter, the share mark and the card. */
+#reach[hidden],
+#meter[hidden],
+#meter-share[hidden],
 .coach[hidden] {
   display: none;
 }
