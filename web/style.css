@@ -1121,7 +1121,7 @@ body[data-mode="story"] #chart-key {
 }
 /* Phones: the ♪ button shares the top bar, so the decorative arrow of "How it works" goes and the gaps narrow. */
 @media (max-width: 720px) {
-  .about-link span {
+  .about-link [aria-hidden="true"] {
     display: none;
   }
   .about-link {
