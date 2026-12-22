@@ -639,6 +639,41 @@ async function run() {
   s = await snapshot(page);
   check(s.lang === 'ja' && /確率は約束じゃない/.test(s.sceneText), 'Japanese dusk');
   await capture(page, 'story-ja');
+  // #67: the observatory dictionary follows the same switch; words not yet translated stay English
+  // and are marked lang="en" so the Japanese page does not announce them as Japanese.
+  const words = await page.evaluate(() => {
+    const langOf = (/** @type {string} */ sel) =>
+      document.querySelector(sel)?.closest('[lang]')?.getAttribute('lang');
+    return {
+      page: document.documentElement.lang,
+      eyebrow: document.querySelector('.topbar .eyebrow')?.textContent,
+      about: document.querySelector('.about-link')?.textContent?.trim(),
+      resonance: langOf('#rs-mode'),
+      slits: langOf('#sl-mode'),
+      story: langOf('#story-title'),
+      mute: document.querySelector('#mute')?.getAttribute('aria-label'),
+    };
+  });
+  check(
+    words.page === 'ja' && words.eyebrow === 'トンネル効果の観測所' && words.about === 'しくみ ↘',
+    `the observatory words in Japanese (${JSON.stringify(words)})`,
+  );
+  check(
+    words.resonance === 'en' && words.slits === 'en' && words.story === 'ja',
+    'untranslated panels are marked English, the story stays Japanese',
+  );
+  check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
+  await page.locator('#lang').click();
+  check(
+    (await page.evaluate(() =>
+      [
+        document.documentElement.lang,
+        document.querySelector('#rs-mode')?.closest('[lang]')?.getAttribute('lang'),
+        document.querySelector('.topbar .eyebrow')?.textContent,
+      ].join('|'),
+    )) === 'en|en|A TUNNELLING OBSERVATORY',
+    'switching back restores English and drops the fallback marks',
+  );
 
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -659,6 +694,11 @@ async function run() {
   check(
     await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
     '390px has no overflow',
+  );
+  // The "How it works" words stay visible on phones (only the decorative arrow goes).
+  check(
+    await mobile.locator('[data-i18n="about"]').isVisible(),
+    '390px keeps the How it works words',
   );
   for (const el of await mobile.locator('button:visible').all()) {
     const rect = await el.boundingBox();
