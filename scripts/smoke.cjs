@@ -711,6 +711,37 @@ async function run() {
       `390x844: ${sel} is ${box?.width}x${box?.height}px`,
     );
   }
+  // The playability check (#83): labels and sliders are 44 px high, the observatory covers half of a portrait
+  // phone, the hook names the scene canvas its tap points refer to, and the music button fits at 375 px.
+  for (const el of await mobile.locator('label[for]:visible, input[type="range"]:visible').all()) {
+    const rect = await el.boundingBox();
+    check(
+      rect && rect.height >= 44,
+      `390x844: ${(await el.getAttribute('for')) ?? (await el.getAttribute('id'))} is ${rect?.height}px high`,
+    );
+  }
+  const tall = await mobile.evaluate(() => {
+    const s = document.getElementById('scene')?.getBoundingClientRect();
+    return {
+      share: s ? (s.width * s.height) / (innerWidth * innerHeight) : 0,
+      canvas: window.__tmGate.canvas() === document.getElementById('scene'),
+    };
+  });
+  check(
+    tall.share >= 0.5,
+    `390x844: the observatory covers ${(tall.share * 100).toFixed(0)}% of the screen`,
+  );
+  check(tall.canvas, 'the hook names the scene canvas');
+  await mobile.setViewportSize({ width: 375, height: 812 });
+  await mobile.clock.runFor(100);
+  check(
+    await mobile.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+    '375px keeps the music button inside the top bar',
+  );
+  await mobile.setViewportSize({ width: 390, height: 844 });
+  await mobile.clock.runFor(100);
   // Phone legibility: every visible text at least 14 CSS px (DOM and canvas), in portrait and landscape.
   const sizes = () => {
     const out = { dom: 99, where: '', canvas: 99 };
