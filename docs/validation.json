@@ -1,6 +1,6 @@
 {
-  "checks": 145,
-  "seconds": 209.051177197,
+  "checks": 158,
+  "seconds": 163.278133727,
   "equivalence": {
     "rows": 102,
     "columns": 25,
@@ -35,7 +35,7 @@
   },
   "low": {
     "height": 0.3,
-    "pRight": 0.8269939020498961
+    "pRight": 0.8269939020498953
   },
   "twoBarriers": {
     "e1": 0.15815141254176135,
@@ -67,7 +67,7 @@
     "visibility": 0.999319954994719,
     "visibilityTheory": 0.9999065652937394,
     "through": 0.22774888863212955,
-    "particles": 2375,
+    "particles": 2300,
     "watchedVisibility": 0.14132367532555665,
     "oneSlitVisibility": 0.16526725271175854
   },
