@@ -292,6 +292,100 @@ async function playStory(page, choices, shots = [], tap = false) {
   throw new Error('story did not reach dawn');
 }
 
+/**
+ * #71–#73: the walk-through waits for real input and moves one step per input the C model reports.
+ * @param {Page} page
+ */
+const coachState = (page) =>
+  page.evaluate(() => {
+    const box = document.getElementById('coach');
+    const target = document.querySelector('.coach-target');
+    return {
+      shown: box instanceof HTMLElement && !box.hidden,
+      kind: box?.dataset.kind ?? '',
+      count: box?.hidden ? '' : (document.getElementById('coach-count')?.textContent ?? ''),
+      text: document.getElementById('coach-text')?.textContent ?? '',
+      target: target ? `#${target.id}` : '',
+    };
+  });
+/**
+ * Runs the page clock in short slices until the coach shows `count` (at most `ms`).
+ * @param {Page} page
+ * @param {string} count
+ * @param {number} ms
+ */
+async function coachUntil(page, count, ms = 4000) {
+  for (let spent = 0; spent < ms; spent += 200) {
+    if ((await coachState(page)).count === count) return true;
+    await page.clock.runFor(200);
+  }
+  return (await coachState(page)).count === count;
+}
+/**
+ * @param {() => Promise<Page>} newPage  a tracked page of the main context
+ * @param {string} origin
+ */
+async function walkThrough(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/?seed=7`);
+  await page.clock.runFor(100);
+  let c = await coachState(page);
+  check(
+    c.shown && c.count === '1/5' && c.target === '#height',
+    'the walk-through starts at the barrier',
+  );
+  await page.clock.runFor(2000);
+  check((await snapshot(page)).time === 0, 'the walk-through does not launch by itself');
+  await page.locator('#height').fill('0.7');
+  check(await coachUntil(page, '2/5'), 'your own barrier moves it to Launch');
+  check(
+    Math.abs((await snapshot(page)).height - 0.7) < 1e-12,
+    'the barrier stays where you put it',
+  );
+  await page.locator('#launch').click();
+  check(await coachUntil(page, '3/5'), 'launching moves it to Pause');
+  await page.locator('#pause').click();
+  check(await coachUntil(page, '4/5'), 'pausing moves it to the split');
+  c = await coachState(page);
+  check(c.target === '#scene' && /Hop/.test(c.text), 'the split step says Hop is decoration');
+  await capture(page, 'coach-observe');
+  await page.locator('#pause').click();
+  check(await coachUntil(page, '5/5', RUN_MS + 2000), 'the C split moves it to the preset');
+  await page.locator('#half').click();
+  check(await coachUntil(page, ''), 'Exactly half ends the observatory lesson');
+  // The story: the scene, the dial, a shot and a seal (#72); first-time notes from the C fields (#73).
+  await page.locator('#story').click();
+  check(await coachUntil(page, '1/4'), 'the story lesson starts at the scene');
+  check((await coachState(page)).target === '#story-options', 'it points at the answers');
+  await capture(page, 'coach-story');
+  await page.locator('#story-options button').first().click();
+  check(await coachUntil(page, '2/4'), 'answering moves it to the dial');
+  await page.locator('#height').fill('0.6');
+  check(await coachUntil(page, '3/4'), 'turning the dial moves it to Fire');
+  await page.locator('#launch').click();
+  check(await coachUntil(page, '4/4'), 'a shot moves it to Seal');
+  await page.clock.runFor(RUN_MS);
+  await page.locator('#seal').click();
+  await page.clock.runFor(1000);
+  const sealed = await page.evaluate(() => window.qwView.snapshot.fs);
+  c = await coachState(page);
+  check(sealed && !c.count, 'the seal ends the story lesson');
+  check(
+    sealed?.banner !== 2 || (c.kind === 'note' && /not a failure|失敗ではない/.test(c.text)),
+    'Agnes’s “not yet” gets its first-time note',
+  );
+  await page.close();
+  // A new tab starts again (nothing is stored); Skip ends the observatory lesson.
+  const fresh = await newPage();
+  await ready(fresh, `${origin}/`);
+  await fresh.clock.runFor(100);
+  check((await coachState(fresh)).count === '1/5', 'a new tab starts the walk-through again');
+  await fresh.locator('#coach-skip').click();
+  await fresh.clock.runFor(100);
+  check(!(await coachState(fresh)).shown, 'Skip ends the observatory lesson');
+  await fresh.close();
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -722,6 +816,12 @@ async function run() {
     )) === 'en|en|A TUNNELLING OBSERVATORY',
     'switching back restores English and drops the fallback marks',
   );
+
+  await walkThrough(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
 
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },

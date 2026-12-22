@@ -1148,6 +1148,89 @@ body[data-mode="story"] #chart-key {
     padding: 6px 5px;
   }
 }
+/* The first-time walk-through card (#71–#73): top right of the observatory, one control lit at a time. */
+.coach {
+  position: absolute;
+  /* Below the night's banner (top right), so a seal's result stays readable while a step is shown. */
+  top: 70px;
+  right: 12px;
+  z-index: 5;
+  max-width: min(340px, 62%);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border: 2px solid #ffe27a;
+  border-radius: 10px;
+  background: #11142af2;
+  box-shadow: 0 6px 24px #0008;
+  color: #fffbe6;
+}
+.coach[data-kind="note"] {
+  border-color: #6cc4ff;
+}
+.coach-finger {
+  grid-row: span 2;
+  font-size: 30px;
+  line-height: 1;
+  color: #ffe27a;
+}
+.coach-text {
+  margin: 0;
+  font:
+    600 14px / 1.45 system-ui,
+    sans-serif;
+}
+.coach-count {
+  font:
+    700 13px / 1 system-ui,
+    sans-serif;
+  color: #aab3c9;
+}
+.coach-skip {
+  grid-column: 2 / 4;
+  justify-self: end;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #ffffff44;
+  border-radius: 6px;
+  background: transparent;
+  color: #e6ecff;
+  font:
+    600 13px / 1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.coach-target {
+  outline: 3px solid #ffe27a;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-target {
+    animation: coach-pulse 1.2s ease-in-out infinite;
+  }
+}
+@keyframes coach-pulse {
+  50% {
+    outline-color: #ffe27a33;
+  }
+}
+@media (max-width: 720px), (max-height: 500px), (pointer: coarse) {
+  .coach {
+    max-width: calc(100% - 24px);
+    left: 12px;
+  }
+  .coach-text,
+  .coach-count,
+  .coach-skip {
+    font-size: 14px;
+  }
+  .coach-skip {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
 /* A1 (#68): a seal of The Far Side covers the wave view; a failed check frames it in amber, a pause in blue. */
 #reach {
   position: absolute;
@@ -1424,9 +1507,10 @@ body[data-mode="story"] #chart-key {
   font-size: 14px;
   color: #d8def0;
 }
-/* The id rules above set display; keep [hidden] winning for the success layer, the meter and the share mark. */
+/* The id and class rules above set display; keep [hidden] winning for the success layer, the meter, the share mark and the card. */
 #reach[hidden],
 #meter[hidden],
-#meter-share[hidden] {
+#meter-share[hidden],
+.coach[hidden] {
   display: none;
 }

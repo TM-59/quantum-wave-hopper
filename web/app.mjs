@@ -1,6 +1,8 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { coachTick, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
+import { FIRSTS, LESSONS } from './lessons.mjs';
 import createWave from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
 import { startResonance } from './resonance.mjs';
@@ -209,6 +211,8 @@ function launch() {
 /** @param {number} left @param {number} height */
 function controls(left, height) {
   if (!engine) return;
+  if (story) dialTouched = true;
+  else barrierTouched = true;
   if (story) {
     if (fs.scene >= 0 || animating) return;
     engine._fw_dial(Math.round(height / 0.05));
@@ -283,6 +287,9 @@ const textPx = (/** @type {number} */ desktop) => (phone.matches ? Math.max(14, 
 /** @type {{ text: string, px: number }[]} */
 let canvasTexts = [];
 let launched = false;
+// The walk-through (#71, #72) waits for your own barrier and dial; these only record that you moved them.
+let barrierTouched = false,
+  dialTouched = false;
 /** @type {ReturnType<typeof startResonance> | null} */
 let resonance = null;
 /** @type {ReturnType<typeof startSlits> | null} */
@@ -861,8 +868,50 @@ function render() {
   syncControls();
   drawScene();
   drawPlot();
+  teachTick();
   window.qwView = view();
 }
+// ------------------------------------------------------------------ the first-time walk-through (#71–#73)
+/**
+ * @param {string[]} targets
+ * @param {import('./lessons.mjs').Words[]} words
+ * @param {(() => boolean)[]} done
+ * @returns {import('./coach.mjs').Step[]}
+ */
+const steps = (targets, words, done) =>
+  words.map((w, i) => ({ target: targets[i], words: w, done: done[i] }));
+// Each step waits for the C model to report your input; nothing here presses a control or sets a C value.
+const observeSteps = steps(['#height', '#launch', '#pause', '#scene', '#half'], LESSONS.observe, [
+  () => !story && state.mode === 0 && barrierTouched,
+  () => !story && state.mode === 0 && state.time > 0,
+  () => !story && state.mode === 0 && paused && state.time > 0 && !state.done,
+  () => !story && state.done > 0,
+  () => !story && state.mode === 2,
+]);
+const storySteps = steps(['#story-options', '#height', '#launch', '#seal'], LESSONS.story, [
+  () => story && fs.scene < 0,
+  () => story && fs.scene < 0 && dialTouched,
+  () => story && fs.shots >= 1,
+  () => story && (fs.loud >= 1 || fs.failures >= 1 || fs.banner === 2 || fs.scene >= 0),
+]);
+function teachTick() {
+  if (!engine) return;
+  if (story) teach('story', storySteps);
+  else if (!wasRead('observe')) teach('observe', observeSteps);
+  const now = performance.now();
+  if (story) {
+    // B3 (#73): the first time each mechanism shows up, from the C fields of the night.
+    if (fs.power < fs.redLine) tellOnce('red', FIRSTS.red, now);
+    if (fs.banner === 2) tellOnce('notYet', FIRSTS.notYet, now);
+    if (fs.banner === 5 || fs.banner === 6) tellOnce('empty', FIRSTS.empty, now);
+    if (fs.failures > 0) tellOnce('failed', FIRSTS.failed, now);
+  }
+  coachTick(lang, now, () => engine && render());
+}
+$('coach-skip').onclick = () => {
+  skip();
+  if (engine) render();
+};
 /** The read-only view of the observatory for the smoke test (scripts/smoke.cjs). */
 /** @typedef {ReturnType<typeof view>} QwView */
 function view() {
