@@ -691,6 +691,16 @@ footer > span:last-child {
   .brand {
     min-height: 44px;
   }
+  label[for] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+  }
+  input[type="range"] {
+    min-height: 44px;
+  }
   .about-link,
   .secondary-actions button,
   .experiment button {
