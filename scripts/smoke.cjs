@@ -695,6 +695,11 @@ async function run() {
     await mobile.locator('body').evaluate((el) => el.scrollWidth <= innerWidth),
     '390px has no overflow',
   );
+  // The "How it works" words stay visible on phones (only the decorative arrow goes).
+  check(
+    await mobile.locator('[data-i18n="about"]').isVisible(),
+    '390px keeps the How it works words',
+  );
   for (const el of await mobile.locator('button:visible').all()) {
     const rect = await el.boundingBox();
     check(rect && rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
