@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import createWave from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
@@ -368,7 +369,7 @@ function applyLang() {
   ];
   for (const [id, key] of labels) $(id).textContent = t$(key);
   $('u-power').textContent = t$('shots');
-  $('u-hours').textContent = t$('h');
+  $('u-hours').textContent = $('meter-h').textContent = t$('h');
   $('seal-label').textContent = t$('seal');
 }
 /**
@@ -523,6 +524,8 @@ function renderStory() {
   const busy = fs.scene >= 0 || fs.night >= 5 || animating;
   $button('launch').disabled = busy;
   $button('seal').disabled = busy || !fs.poolN;
+  // A2: the corner meter while a night runs (hidden under a scene and at dawn).
+  drawMeter(fs, fs.scene < 0 && fs.night < 5);
 }
 
 function drawScene() {
@@ -773,6 +776,7 @@ function render() {
   else {
     $('banner').hidden = true;
     $query('.scene-label').hidden = false;
+    $('meter').hidden = true;
     $('launch-label').textContent = 'Launch the packet';
     $('launch').removeAttribute('aria-label');
     $button('launch').disabled = !engine;

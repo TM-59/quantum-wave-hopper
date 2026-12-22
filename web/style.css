@@ -1261,7 +1261,114 @@ body[data-mode="story"] #chart-key {
     transform: rotate(calc(var(--turn) + 540deg));
   }
 }
+/* A2 (#69): the corner meter of The Far Side, bottom right of the wave view. */
+#meter {
+  position: absolute;
+  right: 12px;
+  bottom: 56px;
+  z-index: 2;
+  width: 190px;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #6cc4ff66;
+  border-radius: 8px;
+  background: #0a0d20d8;
+  pointer-events: none;
+  font:
+    700 13px / 1 system-ui,
+    sans-serif;
+  color: #e6ecff;
+}
+#meter-nights {
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+}
+.meter-pip {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  border: 1px solid #7fe0a8;
+}
+.meter-pip[data-state="done"] {
+  background: #7fe0a8;
+}
+.meter-pip[data-state="now"] {
+  background: linear-gradient(90deg, #7fe0a8 50%, transparent 50%);
+}
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meter-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.meter-icon.battery {
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7fe0a8 60%, #2a3360 60%);
+}
+.meter-icon.clock {
+  border: 2px solid #ffe27a;
+}
+.meter-icon.band {
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 30%, #ffe27a 30% 70%, transparent 70%);
+  border: 1px solid #ffe27a;
+}
+.meter-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: #2a3360;
+  overflow: visible;
+}
+.meter-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: #ffe27a;
+}
+.meter-fill.power {
+  background: #7fe0a8;
+}
+#meter[data-red="true"] .meter-fill.power {
+  background: #ff7a6b;
+}
+.meter-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #ffe27a88;
+}
+#meter-share {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 0;
+  border-left: 3px solid #ff8fb8;
+}
+#meter-share[data-inside="true"] {
+  border-left-color: #7fe0a8;
+}
+@media (max-width: 720px), (max-height: 500px), (pointer: coarse) {
+  #meter {
+    width: 168px;
+    bottom: 48px;
+    font-size: 14px;
+  }
+  #meter-h {
+    font-size: 14px;
+  }
+}
 /* The id rules above set display; keep [hidden] winning for the success layer, the meter and the share mark. */
-#reach[hidden] {
+#reach[hidden],
+#meter[hidden],
+#meter-share[hidden] {
   display: none;
 }
