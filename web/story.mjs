@@ -57,6 +57,14 @@ export const UI = {
       `Night ${n} of 5 sealed · ${name}`,
     failedSub: (/** @type {number} */ n) => `Failure ${n} · the night goes on`,
     waitSub: 'Not a failure · it costs time',
+    tally: {
+      title: 'WHAT THE NIGHTS WON · WHAT THEY COST',
+      nights: 'nights sealed',
+      shots: 'shots fired',
+      hours: 'hours on the ridge',
+      red: 'shots in the red',
+      failures: 'failed checks',
+    },
     toObservatory: 'Back to the observatory',
     chart: 'Tonight’s shots',
     chartNote:
@@ -116,6 +124,14 @@ export const UI = {
       `夜 ${n}/5 封をした · ${name}`,
     failedSub: (/** @type {number} */ n) => `失敗 ${n} 回目 · 夜は続く`,
     waitSub: '失敗ではない · 時間がかかる',
+    tally: {
+      title: '夜で得たもの · 払ったもの',
+      nights: '封をした夜',
+      shots: '撃った回数',
+      hours: '尾根で過ごした時間',
+      red: '赤ゲージで撃った回数',
+      failures: '確かめの失敗',
+    },
     toObservatory: '観測所に戻る',
     chart: '今夜の一発ごと',
     chartNote:

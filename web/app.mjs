@@ -429,6 +429,7 @@ function showScene() {
     p.className = 'summary';
     p.textContent = t$('summary')(fs.hours, fs.failures);
     text.append(p);
+    text.append(tally());
   }
   if (sc.note) {
     const p = document.createElement('p');
@@ -455,6 +456,43 @@ function showScene() {
   $('banner').hidden = true;
   box.scrollTop = 0;
   as(HTMLButtonElement, options.firstElementChild).focus({ preventScroll: true });
+}
+/**
+ * A3 (#70): the nights' gains and costs at dawn, each one a C counter of the nights (nothing is worked out here).
+ * Gains are green, costs amber; a shot is a count of shots fired, not of people or of particle paths.
+ */
+function tally() {
+  const words = t$('tally');
+  const box = document.createElement('section');
+  box.className = 'tally';
+  const title = document.createElement('h4');
+  title.className = 'tally-title';
+  title.textContent = words.title;
+  box.append(title);
+  /** @type {['gain' | 'cost', string, string, string][]} */
+  const rows = [
+    ['gain', `${Math.min(fs.night, 5)}/5`, '', words.nights],
+    ['gain', String(fs.shots), '', words.shots],
+    ['cost', fs.hours.toFixed(2), t$('h'), words.hours],
+    ['cost', String(fs.red), '', words.red],
+    ['cost', String(fs.failures), '', words.failures],
+  ];
+  for (const [kind, value, unit, label] of rows) {
+    const row = document.createElement('div');
+    row.className = `tally-row ${kind}`;
+    const big = document.createElement('strong');
+    big.className = 'tally-value';
+    big.textContent = value;
+    const small = document.createElement('small');
+    small.className = 'tally-unit';
+    small.textContent = unit;
+    const name = document.createElement('span');
+    name.className = 'tally-name';
+    name.textContent = label;
+    row.append(big, small, name);
+    box.append(row);
+  }
+  return box;
 }
 /** @param {number} option */
 function answer(option) {

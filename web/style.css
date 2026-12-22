@@ -1366,6 +1366,50 @@ body[data-mode="story"] #chart-key {
     font-size: 14px;
   }
 }
+/* A3 (#70): gains and costs of the nights at dawn. */
+.tally {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  border: 1px solid #7fe0a866;
+  border-radius: 8px;
+  background: #0b1a1688;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.tally-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  font:
+    700 13px / 1.2 system-ui,
+    sans-serif;
+  letter-spacing: 1.4px;
+  color: #c6edd3;
+}
+.tally-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 4px;
+}
+.tally-value {
+  font:
+    800 30px / 1 system-ui,
+    sans-serif;
+  color: #9ff0bf;
+}
+.tally-row.cost .tally-value {
+  color: #ffc49a;
+}
+.tally-unit {
+  font-size: 14px;
+  color: #aab3c9;
+}
+.tally-name {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: #d8def0;
+}
 /* The id rules above set display; keep [hidden] winning for the success layer, the meter and the share mark. */
 #reach[hidden],
 #meter[hidden],
