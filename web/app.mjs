@@ -1,6 +1,8 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import createWave from './physics.mjs';
+import { clearReach, reach } from './reach.mjs';
 import { startResonance } from './resonance.mjs';
 import { startSlits } from './slits.mjs';
 import { NAMES, SCENES, UI } from './story.mjs';
@@ -119,8 +121,14 @@ let story = false;
 /** @type {FsState} */
 let fs;
 let shownScene = -2;
-/** @type {{ id: string, banner: number, loud: number, bannerShown: boolean }[]} */
+/** @type {{ id: string, banner: number, loud: number, bannerShown: boolean, reachShown: boolean }[]} */
 let heavyLog = [];
+/** The C nights' seals, failed checks and banner already shown (#68). */
+let shownLoud = 0,
+  shownFailures = 0,
+  shownBanner = 0;
+/** @type {{ kind: 'ok' | 'fail' | 'wait', night: number, scene: string | null }[]} */
+let reachLog = [];
 /** @type {{ night: number, dial: number, k: number, n: number }[]} */
 let shotLog = [];
 let animating = false;
@@ -166,6 +174,9 @@ function reset(mode = 0, run = false) {
   animating = false;
   shownScene = -2;
   heavyLog = [];
+  shownLoud = shownFailures = shownBanner = 0;
+  reachLog = [];
+  clearReach();
   shotLog = [];
   document.body.dataset.mode = story ? 'story' : 'observe';
   if (story) {
@@ -358,7 +369,7 @@ function applyLang() {
   ];
   for (const [id, key] of labels) $(id).textContent = t$(key);
   $('u-power').textContent = t$('shots');
-  $('u-hours').textContent = t$('h');
+  $('u-hours').textContent = $('meter-h').textContent = t$('h');
   $('seal-label').textContent = t$('seal');
 }
 /**
@@ -387,12 +398,15 @@ function showScene() {
   box.hidden = false;
   box.className = sc.heavy ? 'heavy' : sc.endings ? 'ending' : '';
   box.dataset.scene = sc.id;
+  // A heavy scene gets the screen to itself: no success layer left over from a moment just before.
+  if (sc.heavy) clearReach();
   if (sc.heavy)
     heavyLog.push({
       id: sc.id,
       banner: fs.banner,
       loud: fs.loud,
       bannerShown: !$('banner').hidden,
+      reachShown: !$('reach').hidden,
     });
   $('story-night').textContent =
     fs.night < 5 ? t$('night')(fs.night + 1, t$('nights')[fs.night]) : '';
@@ -415,6 +429,7 @@ function showScene() {
     p.className = 'summary';
     p.textContent = t$('summary')(fs.hours, fs.failures);
     text.append(p);
+    text.append(tally());
   }
   if (sc.note) {
     const p = document.createElement('p');
@@ -441,6 +456,43 @@ function showScene() {
   $('banner').hidden = true;
   box.scrollTop = 0;
   as(HTMLButtonElement, options.firstElementChild).focus({ preventScroll: true });
+}
+/**
+ * A3 (#70): the nights' gains and costs at dawn, each one a C counter of the nights (nothing is worked out here).
+ * Gains are green, costs amber; a shot is a count of shots fired, not of people or of particle paths.
+ */
+function tally() {
+  const words = t$('tally');
+  const box = document.createElement('section');
+  box.className = 'tally';
+  const title = document.createElement('h4');
+  title.className = 'tally-title';
+  title.textContent = words.title;
+  box.append(title);
+  /** @type {['gain' | 'cost', string, string, string][]} */
+  const rows = [
+    ['gain', `${Math.min(fs.night, 5)}/5`, '', words.nights],
+    ['gain', String(fs.shots), '', words.shots],
+    ['cost', fs.hours.toFixed(2), t$('h'), words.hours],
+    ['cost', String(fs.red), '', words.red],
+    ['cost', String(fs.failures), '', words.failures],
+  ];
+  for (const [kind, value, unit, label] of rows) {
+    const row = document.createElement('div');
+    row.className = `tally-row ${kind}`;
+    const big = document.createElement('strong');
+    big.className = 'tally-value';
+    big.textContent = value;
+    const small = document.createElement('small');
+    small.className = 'tally-unit';
+    small.textContent = unit;
+    const name = document.createElement('span');
+    name.className = 'tally-name';
+    name.textContent = label;
+    row.append(big, small, name);
+    box.append(row);
+  }
+  return box;
 }
 /** @param {number} option */
 function answer(option) {
@@ -481,6 +533,22 @@ function renderStory() {
   ];
   if (fs.hint >= 0 && fs.night < 5) notes.unshift(t$('hint')(fs.hint * 0.05));
   $('s-notes').textContent = notes.join(' · ');
+  // A1: a seal covers the view; a failed check frames it in amber; "not yet" and a dead battery in blue.
+  // Heavy scenes raise none of them (C clears the banner).
+  const scene = fs.scene >= 0 ? SCENES[fs.scene].id : null;
+  if (fs.loud > shownLoud) {
+    reach('ok', t$('banners')[1], t$('sealedSub')(fs.night, t$('nights')[fs.night - 1] ?? ''));
+    reachLog.push({ kind: 'ok', night: fs.night, scene });
+  } else if (fs.failures > shownFailures) {
+    reach('fail', t$('banners')[fs.banner] || t$('banners')[3], t$('failedSub')(fs.failures));
+    reachLog.push({ kind: 'fail', night: fs.night, scene });
+  } else if (fs.banner !== shownBanner && [2, 5, 6].includes(fs.banner)) {
+    reach('wait', t$('banners')[fs.banner], t$('waitSub'));
+    reachLog.push({ kind: 'wait', night: fs.night, scene });
+  }
+  shownLoud = fs.loud;
+  shownFailures = fs.failures;
+  shownBanner = fs.banner;
   const banner = $('banner'),
     kind = fs.banner;
   banner.textContent = t$('banners')[kind] || '';
@@ -494,6 +562,8 @@ function renderStory() {
   const busy = fs.scene >= 0 || fs.night >= 5 || animating;
   $button('launch').disabled = busy;
   $button('seal').disabled = busy || !fs.poolN;
+  // A2: the corner meter while a night runs (hidden under a scene and at dawn).
+  drawMeter(fs, fs.scene < 0 && fs.night < 5);
 }
 
 function drawScene() {
@@ -744,6 +814,7 @@ function render() {
   else {
     $('banner').hidden = true;
     $query('.scene-label').hidden = false;
+    $('meter').hidden = true;
     $('launch-label').textContent = 'Launch the packet';
     $('launch').removeAttribute('aria-label');
     $button('launch').disabled = !engine;
@@ -809,6 +880,8 @@ function view() {
       sceneText: $('story-scene').hidden ? '' : $('story-text').textContent,
       bannerShown: !$('banner').hidden,
       heavyLog: heavyLog.map((row) => ({ ...row })),
+      reachLog: reachLog.map((row) => ({ ...row })),
+      reachShown: !$('reach').hidden,
       shots: shotLog.length,
       lang,
     },
