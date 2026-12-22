@@ -1,4 +1,5 @@
 import { BgmPlayer, cue } from './bgm.mjs';
+import { fallback, getLang, obs, setLang } from './i18n.mjs';
 import createWave from './physics.mjs';
 import { startResonance } from './resonance.mjs';
 import { startSlits } from './slits.mjs';
@@ -336,7 +337,10 @@ function seal() {
   render();
 }
 function applyLang() {
-  document.documentElement.lang = lang;
+  if (getLang() !== lang) {
+    setLang(lang);
+    setMuted(muted);
+  }
   $('lang').textContent = t$('lang');
   $('lang').lang = lang === 'en' ? 'ja' : 'en';
   $('lang').setAttribute('aria-label', t$('langLabel'));
@@ -770,6 +774,16 @@ function render() {
   $('pause').textContent = paused ? 'Resume' : 'Pause';
   $button('pause').disabled = Boolean(!engine || story || state.done || (!state.time && paused));
   $('experiment-note').textContent = notes[story ? 0 : state.mode];
+  // The barrier's own words stay English until their child Issue translates them (C0 #67 marks them lang="en").
+  for (const id of [
+    'mode-name',
+    'chart-title',
+    'plot-note',
+    'status',
+    'launch-label',
+    'experiment-note',
+  ])
+    fallback($(id), !story);
   if (story) {
     $('tr').textContent = $('re').textContent = $('th').textContent = '—';
   }
@@ -839,7 +853,7 @@ let muted = false;
 function setMuted(value) {
   muted = value;
   muteButton.setAttribute('aria-pressed', String(muted));
-  muteButton.setAttribute('aria-label', muted ? 'Play music' : 'Mute music');
+  muteButton.setAttribute('aria-label', obs(muted ? 'play' : 'mute'));
   muteButton.title = muted ? 'Music off · M plays' : 'Music on · M mutes';
 }
 muteButton.onclick = () => setMuted(!muted);
