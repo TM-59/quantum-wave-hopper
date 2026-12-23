@@ -91,111 +91,111 @@
       <p id="plot-note">Time in units of ħ/E · the dashed line is the exact barrier formula averaged over the packet's momenta</p></div>
   </section>
   <section id="two-barriers" class="resonance" aria-label="Two barriers: resonant tunnelling">
-    <div class="rs-intro"><p class="eyebrow" data-i18n="two">02 / TWO BARRIERS</p><h2 data-i18n-fallback>Two walls can be <em>clearer than one.</em></h2>
-      <p data-i18n-fallback>Two barriers of height V = 1 and width 1, four apart. At a few energies the wave runs back and forth between them in step and the pair lets the whole wave through; between those energies the pair is darker than either wall alone. Choose an energy and send a packet, or put a wave between the walls and time its escape.</p></div>
+    <div class="rs-intro"><p class="eyebrow" data-i18n="two">02 / TWO BARRIERS</p><h2><span data-i18n="rs-h">Two walls can be</span> <em data-i18n="rs-h-em">clearer than one.</em></h2>
+      <p data-i18n="rs-intro">Two barriers of height V = 1 and width 1, four apart. At a few energies the wave runs back and forth between them in step and the pair lets the whole wave through; between those energies the pair is darker than either wall alone. Choose an energy and send a packet, or put a wave between the walls and time its escape.</p></div>
     <div class="layout">
-      <section class="panel" aria-label="Two-barrier observation" data-i18n-fallback>
+      <section class="panel" aria-label="Two-barrier observation">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="rs-mode">PACKET AT ONE ENERGY</span></span><span id="rs-clock">t = 0.0</span></div>
         <div class="rs-views">
           <canvas id="rs-scene" role="img" aria-label="Probability density of the packet against position from -200 to 200, with the two barriers."></canvas>
           <canvas id="rs-zoom" role="img" aria-label="Close-up of the two barriers: the density between them, the packet energy and the two resonance energies."></canvas>
           <div id="rs-coach" class="coach coach-lab" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="rs-coach-text" class="coach-text"></p><span id="rs-coach-count" class="coach-count"></span><button id="rs-coach-skip" class="coach-skip" type="button">Skip</button></div>
         </div>
-        <section data-i18n-fallback class="legend" aria-label="Legend of the two-barrier experiment">
-          <span><i class="key reflected"></i> before the pair (x &lt; 0)</span>
-          <span><i class="key well"></i> between the barriers (1 ≤ x &lt; 5)</span>
-          <span><i class="key transmitted"></i> beyond the pair (x ≥ 6)</span>
-          <span><i class="key barrier"></i> barriers V = 1</span>
-          <span><i class="key energy"></i> packet energy E</span>
-          <span><i class="key level"></i> resonance energies E₁, E₂</span>
+        <section class="legend" aria-label="Legend of the two-barrier experiment">
+          <span><i class="key reflected"></i> <span data-i18n="rs-k-before">before the pair (x &lt; 0)</span></span>
+          <span><i class="key well"></i> <span data-i18n="rs-k-well">between the barriers (1 ≤ x &lt; 5)</span></span>
+          <span><i class="key transmitted"></i> <span data-i18n="rs-k-beyond">beyond the pair (x ≥ 6)</span></span>
+          <span><i class="key barrier"></i> <span data-i18n="rs-k-barriers">barriers V = 1</span></span>
+          <span><i class="key energy"></i> <span data-i18n="rs-k-energy">packet energy E</span></span>
+          <span><i class="key level"></i> <span data-i18n="rs-k-levels">resonance energies E₁, E₂</span></span>
         </section>
         <section class="telemetry" aria-label="Two-barrier readouts">
-          <div><span>THROUGH</span><strong id="rs-tr">—</strong><small>%</small></div>
-          <div><span>BETWEEN THE WALLS</span><strong id="rs-well">—</strong><small>%</small></div>
-          <div><span>THEORY, THIS PACKET</span><strong id="rs-th">—</strong><small>%</small></div>
-          <div><span>PLANE WAVE T(E)</span><strong id="rs-plane">—</strong><small>%</small></div>
+          <div><span><i class="key transmitted"></i> <span data-i18n="rs-t-tr">THROUGH</span></span><strong id="rs-tr">—</strong><small>%</small></div>
+          <div><span><i class="key well"></i> <span data-i18n="rs-t-well">BETWEEN THE WALLS</span></span><strong id="rs-well">—</strong><small>%</small></div>
+          <div><span><i class="dash-key"></i> <span data-i18n="rs-t-th">THEORY, THIS PACKET</span></span><strong id="rs-th">—</strong><small>%</small></div>
+          <div><span><i class="line-key"></i> <span data-i18n="rs-t-plane">PLANE WAVE T(E)</span></span><strong id="rs-plane">—</strong><small>%</small></div>
         </section>
       </section>
-      <aside class="control-panel" aria-label="Energy controls" data-i18n-fallback>
-        <p class="eyebrow">YOUR ENERGY</p><h2>Find the<br>open door.</h2>
-        <label for="rs-energy">Packet energy E <output id="rs-energy-value" for="rs-energy">0.300</output></label>
+      <aside class="control-panel" aria-label="Energy controls">
+        <p class="eyebrow" data-i18n="rs-your">YOUR ENERGY</p><h2><span data-i18n="rs-find">Find the</span><br><span data-i18n="rs-door">open door.</span></h2>
+        <label for="rs-energy"><span data-i18n="rs-energy">Packet energy E</span> <output id="rs-energy-value" for="rs-energy">0.300</output></label>
         <input id="rs-energy" type="range" min="0.05" max="0.75" step="0.005" value="0.3" disabled>
-        <div class="range-ends"><span>0.05</span><span>barrier top V = 1</span><span>0.75</span></div>
-        <button type="button" id="rs-send" class="primary" disabled><span>Send a packet at E</span> <span aria-hidden="true">→</span></button>
-        <div class="secondary-actions"><button type="button" id="rs-pause" disabled>Hold the run</button><span>width 1 · gap 4 · σ = 20</span></div>
-        <div class="experiment"><p class="eyebrow">OR TUNE TO A RESONANCE</p>
+        <div class="range-ends"><span>0.05</span><span data-i18n="rs-top">barrier top V = 1</span><span>0.75</span></div>
+        <button type="button" id="rs-send" class="primary" disabled><span data-i18n="rs-send">Send a packet at E</span> <span aria-hidden="true">→</span></button>
+        <div class="secondary-actions"><button type="button" id="rs-pause" disabled>Hold the run</button><span data-i18n="rs-dims">width 1 · gap 4 · σ = 20</span></div>
+        <div class="experiment"><p class="eyebrow" data-i18n="rs-tune">OR TUNE TO A RESONANCE</p>
           <button type="button" id="rs-e1" disabled><span id="rs-e1-label">Resonance 1</span> <span aria-hidden="true">→</span></button>
           <button type="button" id="rs-e2" disabled><span id="rs-e2-label">Resonance 2</span> <span aria-hidden="true">→</span></button>
-          <button type="button" id="rs-release" disabled>Release a wave from the well <span aria-hidden="true">→</span></button>
+          <button type="button" id="rs-release" disabled><span data-i18n="rs-release">Release a wave from the well</span> <span aria-hidden="true">→</span></button>
           <p id="rs-note">The packet (σ = 20) holds a spread of energies; only the part inside the resonance line passes, so even on resonance about half gets through.</p></div>
       </aside>
     </div>
-    <div class="analysis rs-charts" data-i18n-fallback>
-      <div class="chart-panel"><div class="chart-heading"><h2>Transmission against energy</h2><span><i class="line-key"></i> plane wave T(E) · <i class="dash-key"></i> this packet (σ = 20) · <i class="dot-key"></i> your runs</span></div>
+    <div class="analysis rs-charts">
+      <div class="chart-panel"><div class="chart-heading"><h2 data-i18n="rs-curve-h">Transmission against energy</h2><span><i class="line-key"></i> <span data-i18n="rs-c-plane">plane wave T(E)</span> · <i class="dash-key"></i> <span data-i18n="rs-c-packet">this packet (σ = 20)</span> · <i class="dot-key"></i> <span data-i18n="rs-c-runs">your runs</span></span></div>
         <canvas id="rs-curve" role="img" aria-label="Transmission of the pair against energy, with the two resonances marked"></canvas>
-        <p>Transfer matrices in C · energy in units of ħ = m = 1 · Γ is the full width at half maximum, τ = ħ/Γ the lifetime</p></div>
-      <div class="chart-panel"><div class="chart-heading"><h2 id="rs-time-title">Where the probability is, over time</h2><span id="rs-time-key"><i class="line-key well-line"></i> between the walls · <i class="line-key"></i> beyond the pair · <i class="dash-key"></i> theory</span></div>
+        <p data-i18n="rs-curve-note">Transfer matrices in C · energy in units of ħ = m = 1 · Γ is the full width at half maximum, τ = ħ/Γ the lifetime</p></div>
+      <div class="chart-panel"><div class="chart-heading"><h2 id="rs-time-title" data-i18n="rs-time-h">Where the probability is, over time</h2><span id="rs-time-key"><i class="line-key well-line"></i> <span data-i18n="rs-tk-well">between the walls</span> · <i class="line-key"></i> <span data-i18n="rs-tk-beyond">beyond the pair</span> · <i class="dash-key"></i> <span data-i18n="rs-tk-theory">theory</span></span></div>
         <canvas id="rs-time" role="img" aria-label="Probability between the barriers and beyond them against time, on a logarithmic scale"></canvas>
-        <p id="rs-time-note">Logarithmic scale: a straight falling line is an exponential decay</p></div>
+        <p id="rs-time-note" data-i18n="rs-time-note">Logarithmic scale: a straight falling line is an exponential decay</p></div>
     </div>
   </section>
   <section id="two-slits" class="slits" aria-label="Two slits: interference of one wave">
-    <div class="rs-intro"><p class="eyebrow" data-i18n="slits">03 / TWO SLITS</p><h2 data-i18n-fallback>One wave, two openings, <em>stripes.</em></h2>
-      <p data-i18n-fallback>The same Schrödinger equation in two dimensions. A packet of wavelength λ meets a wall with two slits of width a, d apart. Each slit sends out its own wave; where the two arrive in step the screen is bright, where they arrive half a wavelength apart it is dark. Close one slit, or watch which slit the wave took, and the stripes go.</p></div>
+    <div class="rs-intro"><p class="eyebrow" data-i18n="slits">03 / TWO SLITS</p><h2><span data-i18n="sl-h">One wave, two openings,</span> <em data-i18n="sl-h-em">stripes.</em></h2>
+      <p data-i18n="sl-intro">The same Schrödinger equation in two dimensions. A packet of wavelength λ meets a wall with two slits of width a, d apart. Each slit sends out its own wave; where the two arrive in step the screen is bright, where they arrive half a wavelength apart it is dark. Close one slit, or watch which slit the wave took, and the stripes go.</p></div>
     <div class="layout">
-      <section class="panel" aria-label="Double-slit observation" data-i18n-fallback>
+      <section class="panel" aria-label="Double-slit observation">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="sl-mode">BOTH SLITS OPEN</span></span><span id="sl-clock">t = 0.0</span></div>
         <div class="sl-views">
           <canvas id="sl-wave" role="img" aria-label="The wave in two dimensions: brightness is the probability density, colour the phase; the wall with two slits is drawn in beige."></canvas>
           <canvas id="sl-screen" role="img" aria-label="Intensity on a screen 100 away, measured from the wave, with the Fraunhofer prediction."></canvas>
           <div id="sl-coach" class="coach coach-lab" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="sl-coach-text" class="coach-text"></p><span id="sl-coach-count" class="coach-count"></span><button id="sl-coach-skip" class="coach-skip" type="button">Skip</button></div>
         </div>
-        <section data-i18n-fallback class="legend" aria-label="Legend of the double-slit experiment">
-          <span><i class="key phase"></i> |ψ|² bright · colour = phase of ψ</span>
-          <span><i class="key barrier"></i> wall V = 60, 0.8 thick</span>
-          <span><i class="key transmitted"></i> screen, measured from the wave</span>
-          <span><i class="key fraunhofer"></i> Fraunhofer, slits lit by the packet</span>
-          <span><i class="key textbook"></i> textbook cos² · sinc² (even light)</span>
-          <span><i class="key particle"></i> particles, one at a time</span>
+        <section class="legend" aria-label="Legend of the double-slit experiment">
+          <span><i class="key phase"></i> <span data-i18n="sl-k-phase">|ψ|² bright · colour = phase of ψ</span></span>
+          <span><i class="key barrier"></i> <span data-i18n="sl-k-wall">wall V = 60, 0.8 thick</span></span>
+          <span><i class="key transmitted"></i> <span data-i18n="sl-k-screen">screen, measured from the wave</span></span>
+          <span><i class="key fraunhofer"></i> <span data-i18n="sl-k-fraunhofer">Fraunhofer, slits lit by the packet</span></span>
+          <span><i class="key textbook"></i> <span data-i18n="sl-k-textbook">textbook cos² · sinc² (even light)</span></span>
+          <span><i class="key particle"></i> <span data-i18n="sl-k-particle">particles, one at a time</span></span>
         </section>
         <section class="telemetry" aria-label="Double-slit readouts">
-          <div><span>FRINGE SPACING</span><strong id="sl-spacing">—</strong><small>theory <b id="sl-spacing-theory">—</b></small></div>
-          <div><span>VISIBILITY</span><strong id="sl-vis">—</strong><small>% · theory <b id="sl-vis-theory">—</b></small></div>
-          <div><span>THROUGH THE SLITS</span><strong id="sl-through">—</strong><small>%</small></div>
-          <div><span>PARTICLES</span><strong id="sl-count">0</strong><small>on the screen</small></div>
+          <div><span data-i18n="sl-t-spacing">FRINGE SPACING</span><strong id="sl-spacing">—</strong><small><span data-i18n="sl-theory">theory</span> <b id="sl-spacing-theory">—</b></small></div>
+          <div><span data-i18n="sl-t-vis">VISIBILITY</span><strong id="sl-vis">—</strong><small>% · <span data-i18n="sl-theory2">theory</span> <b id="sl-vis-theory">—</b></small></div>
+          <div><span data-i18n="sl-t-through">THROUGH THE SLITS</span><strong id="sl-through">—</strong><small>%</small></div>
+          <div><span><i class="key particle"></i> <span data-i18n="sl-t-particles">PARTICLES</span></span><strong id="sl-count">0</strong><small data-i18n="sl-on-screen">on the screen</small></div>
         </section>
       </section>
-      <aside class="control-panel" aria-label="Double-slit controls" data-i18n-fallback>
-        <p class="eyebrow">YOUR SLITS</p><h2>Set the gap.<br>Count the stripes.</h2>
-        <label for="sl-lambda">Wavelength λ <output id="sl-lambda-value" for="sl-lambda">2.5</output></label>
+      <aside class="control-panel" aria-label="Double-slit controls">
+        <p class="eyebrow" data-i18n="sl-your">YOUR SLITS</p><h2><span data-i18n="sl-set">Set the gap.</span><br><span data-i18n="sl-count-h">Count the stripes.</span></h2>
+        <label for="sl-lambda"><span data-i18n="sl-lambda">Wavelength λ</span> <output id="sl-lambda-value" for="sl-lambda">2.5</output></label>
         <input id="sl-lambda" type="range" min="2" max="4" step="0.1" value="2.5" disabled>
         <div class="range-ends"><span>2.0</span><span>k = 2π/λ</span><span>4.0</span></div>
-        <label for="sl-sep">Slit separation d <output id="sl-sep-value" for="sl-sep">8.8</output></label>
+        <label for="sl-sep"><span data-i18n="sl-sep">Slit separation d</span> <output id="sl-sep-value" for="sl-sep">8.8</output></label>
         <input id="sl-sep" type="range" min="4" max="14" step="0.4" value="8.8" disabled>
-        <div class="range-ends"><span>4.0</span><span>centre to centre</span><span>14.0</span></div>
-        <label for="sl-width">Slit width a <output id="sl-width-value" for="sl-width">2.2</output></label>
+        <div class="range-ends"><span>4.0</span><span data-i18n="sl-centre">centre to centre</span><span>14.0</span></div>
+        <label for="sl-width"><span data-i18n="sl-width">Slit width a</span> <output id="sl-width-value" for="sl-width">2.2</output></label>
         <input id="sl-width" type="range" min="1" max="3.8" step="0.4" value="2.2" disabled>
-        <div class="range-ends"><span>1.0</span><span>at least 1 of wall between</span><span>3.8</span></div>
+        <div class="range-ends"><span>1.0</span><span data-i18n="sl-between">at least 1 of wall between</span><span>3.8</span></div>
         <div id="sl-scramble-row" hidden>
-          <label for="sl-scramble">Random phase on slit B, ±Φ <output id="sl-scramble-value" for="sl-scramble">1.00 π</output></label>
+          <label for="sl-scramble"><span data-i18n="sl-scramble">Random phase on slit B, ±Φ</span> <output id="sl-scramble-value" for="sl-scramble">1.00 π</output></label>
           <input id="sl-scramble" type="range" min="0" max="3.1416" step="0.0314" value="3.1416" disabled>
-          <div class="range-ends"><span>0</span><span>coherence sin Φ / Φ</span><span>π</span></div>
+          <div class="range-ends"><span>0</span><span data-i18n="sl-coherence">coherence sin Φ / Φ</span><span>π</span></div>
         </div>
-        <button type="button" id="sl-send" class="primary" disabled><span>Send the wave</span> <span aria-hidden="true">→</span></button>
-        <div class="secondary-actions"><button type="button" id="sl-pause" disabled>Hold the run</button><span>256 × 256 grid · Δx 0.2</span></div>
-        <div class="experiment"><p class="eyebrow">OPEN, CLOSE OR WATCH</p>
-          <button type="button" id="sl-both" disabled>Both slits open <span aria-hidden="true">→</span></button>
-          <button type="button" id="sl-close-b" disabled>Close slit B <span aria-hidden="true">→</span></button>
-          <button type="button" id="sl-close-a" disabled>Close slit A <span aria-hidden="true">→</span></button>
-          <button type="button" id="sl-watch" disabled>Watch which slit <span aria-hidden="true">→</span></button>
-          <button type="button" id="sl-fire" disabled>Fire particles again <span aria-hidden="true">→</span></button>
+        <button type="button" id="sl-send" class="primary" disabled><span data-i18n="sl-send">Send the wave</span> <span aria-hidden="true">→</span></button>
+        <div class="secondary-actions"><button type="button" id="sl-pause" disabled>Hold the run</button><span data-i18n="sl-grid">256 × 256 grid · Δx 0.2</span></div>
+        <div class="experiment"><p class="eyebrow" data-i18n="sl-occ">OPEN, CLOSE OR WATCH</p>
+          <button type="button" id="sl-both" disabled><span data-i18n="sl-both">Both slits open</span> <span aria-hidden="true">→</span></button>
+          <button type="button" id="sl-close-b" disabled><span data-i18n="sl-close-b">Close slit B</span> <span aria-hidden="true">→</span></button>
+          <button type="button" id="sl-close-a" disabled><span data-i18n="sl-close-a">Close slit A</span> <span aria-hidden="true">→</span></button>
+          <button type="button" id="sl-watch" disabled><span data-i18n="sl-watch">Watch which slit</span> <span aria-hidden="true">→</span></button>
+          <button type="button" id="sl-fire" disabled><span data-i18n="sl-fire">Fire particles again</span> <span aria-hidden="true">→</span></button>
           <p id="sl-note">Bright fringes every λL/d on the screen.</p></div>
       </aside>
     </div>
-    <div class="analysis" data-i18n-fallback>
-      <div class="chart-panel"><div class="chart-heading"><h2>Particles, one at a time</h2><span><i class="dot-key"></i> one detected particle · <i class="line-key"></i> the measured intensity, scaled to the count</span></div>
+    <div class="analysis">
+      <div class="chart-panel"><div class="chart-heading"><h2 data-i18n="sl-p-h">Particles, one at a time</h2><span><i class="dot-key"></i> <span data-i18n="sl-p-dot">one detected particle</span> · <i class="line-key"></i> <span data-i18n="sl-p-line">the measured intensity, scaled to the count</span></span></div>
         <canvas id="sl-particles" role="img" aria-label="Particles landing on the screen one at a time and their histogram against the measured intensity"></canvas>
-        <p>Each landing point is drawn from the measured intensity by Born's rule with a counter-based draw in C (seed, particle number); the spread across the strip is decoration</p></div>
+        <p data-i18n="sl-p-note">Each landing point is drawn from the measured intensity by Born's rule with a counter-based draw in C (seed, particle number); the spread across the strip is decoration</p></div>
     </div>
   </section>
   <section id="field-notes" class="field-notes"><p class="eyebrow" data-i18n="notes">FIELD NOTES</p>

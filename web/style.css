@@ -1622,3 +1622,8 @@ body[data-mode="story"] #chart-key {
   display: inline;
   margin: 0;
 }
+/* C5 (#80): "theory" inside a readout's unit line stays inline next to its number (.telemetry span is a block). */
+.telemetry small span {
+  display: inline;
+  margin: 0;
+}

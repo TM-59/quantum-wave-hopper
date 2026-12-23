@@ -1,6 +1,6 @@
 {
-  "checks": 246,
-  "seconds": 146.48109358600001,
+  "checks": 247,
+  "seconds": 161.915888629,
   "equivalence": {
     "rows": 102,
     "columns": 25,
@@ -67,7 +67,7 @@
     "visibility": 0.999319954994719,
     "visibilityTheory": 0.9999065652937394,
     "through": 0.22774888863212955,
-    "particles": 2275,
+    "particles": 2400,
     "watchedVisibility": 0.14132367532555665,
     "oneSlitVisibility": 0.16526725271175854
   },
@@ -95,10 +95,12 @@
     "story-mobile.jpg",
     "story-night.jpg",
     "story-radio.jpg",
+    "two-barriers-ja.jpg",
     "two-barriers-mobile.jpg",
     "two-barriers-pileup.jpg",
     "two-barriers-release.jpg",
     "two-barriers.jpg",
+    "two-slits-ja.jpg",
     "two-slits-mobile.jpg",
     "two-slits-one.jpg",
     "two-slits-watched.jpg",
