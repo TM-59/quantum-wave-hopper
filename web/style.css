@@ -1535,3 +1535,64 @@ body[data-mode="story"] #chart-key {
 .coach[hidden] {
   display: none;
 }
+/* B5 (#75): the how-to-play page — every walk-through to read again, its read mark and "Practise again". */
+.howto-open {
+  margin-top: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  border-color: #ffe27a88;
+  color: #fffbe6;
+}
+#howto {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100svh - 24px);
+  padding: 18px 20px;
+  border: 2px solid #ffe27a;
+  border-radius: 12px;
+  background: #11142a;
+  color: var(--ink);
+}
+#howto::backdrop {
+  background: #0009;
+}
+.howto-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#howto-title {
+  margin: 0;
+  font: 400 26px / 1.2 var(--serif);
+}
+.howto-lead {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.howto-lesson {
+  border-top: 1px solid var(--line);
+  padding: 10px 0 12px;
+}
+.howto-lesson h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.howto-state {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--warm);
+}
+.howto-state.read {
+  color: #7fd6a8;
+}
+.howto-lesson ol {
+  margin: 0 0 8px;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.howto-practise {
+  min-height: 44px;
+  font-size: 14px;
+}
