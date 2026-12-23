@@ -1,5 +1,7 @@
 // The two-barrier experiment (M2): the C adapter src/resonance.c evolves the wave, finds the resonances and
 // computes every transmission; this module only reads plain numbers and draws them.
+import { obs, obsWith, onLang } from './i18n.mjs';
+
 /** @param {string} id */
 const $ = (id) => {
   const element = document.getElementById(id);
@@ -183,9 +185,9 @@ export function startResonance(engine, textPx) {
     ctx.textAlign = 'center';
     for (let x = -200; x <= 200; x += 100) ctx.fillText(String(x), X(x), base + axis + 4);
     ctx.textAlign = 'right';
-    ctx.fillText('position x', w - right, base + 2 * axis + 8);
+    ctx.fillText(obs('rs-ax-x'), w - right, base + 2 * axis + 8);
     ctx.textAlign = 'left';
-    ctx.fillText(`|ψ|², top ${peak.toFixed(3)}`, left, top - 8);
+    ctx.fillText(obsWith('rs-ax-top', { v: peak.toFixed(3) }), left, top - 8);
     // The two barriers (each 1 wide, drawn at least 3 px) and the three regions of the density.
     ctx.fillStyle = `${COLOURS.barrier}d0`;
     for (const x0 of [0, state.width + state.gap])
@@ -278,14 +280,14 @@ export function startResonance(engine, textPx) {
     ctx.textAlign = 'center';
     for (const x of [0, 3, 6]) ctx.fillText(String(x), X(x), base + axis + 4);
     ctx.textAlign = 'left';
-    ctx.fillText(`|ψ|² top ${peak.toExponential(1)}`, left, top - 8);
+    ctx.fillText(obsWith('rs-ax-zoom-top', { v: peak.toExponential(1) }), left, top - 8);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#e6e6e6';
     ctx.fillText('E₁', w - 4, Yv(state.e1) + axis / 3);
     ctx.fillText('E₂', w - 4, Yv(state.e2) + axis / 3);
     ctx.fillStyle = '#f0e4c8';
     ctx.fillText('V', w - 4, Yv(state.height) + axis / 3);
-    ctx.fillText('close-up x', w - right, base + 2 * axis + 8);
+    ctx.fillText(obs('rs-ax-zoom'), w - right, base + 2 * axis + 8);
   }
   function drawCurve() {
     const { ctx, w, h } = canvasSize($as(HTMLCanvasElement, 'rs-curve'));
@@ -315,9 +317,9 @@ export function startResonance(engine, textPx) {
     ctx.textAlign = 'center';
     for (const e of [0.1, 0.3, 0.5, 0.7]) ctx.fillText(e.toFixed(1), X(e), h - bottom + small + 6);
     ctx.textAlign = 'left';
-    ctx.fillText('T [%]', 4, small + 2);
+    ctx.fillText(obs('rs-ax-t'), 4, small + 2);
     ctx.textAlign = 'right';
-    ctx.fillText('energy E', w - right, h - 2);
+    ctx.fillText(obs('rs-ax-e'), w - right, h - 2);
     // Resonances: the band E_n ± Γ_n / 2, and a label with its width and lifetime (E1 on the first line, E2 on the second).
     /** @type {[number, number, string][]} */
     const lines = [
@@ -400,9 +402,9 @@ export function startResonance(engine, textPx) {
     const stepT = tMax > 500 ? 200 : tMax > 250 ? 100 : 50;
     for (let t = 0; t <= tMax; t += stepT) ctx.fillText(String(t), X(t), h - bottom + small + 6);
     ctx.textAlign = 'left';
-    ctx.fillText('P [%], log scale', 4, top - 6);
+    ctx.fillText(obs('rs-ax-p'), 4, top - 6);
     ctx.textAlign = 'right';
-    ctx.fillText('time t', w - right, h - 2);
+    ctx.fillText(obs('rs-ax-time'), w - right, h - 2);
     /** @type {['pWell' | 'pRight', string][]} */
     const series = [
       ['pWell', COLOURS.well],
@@ -437,19 +439,20 @@ export function startResonance(engine, textPx) {
   function render() {
     energyInput.value = String(state.energy);
     $('rs-energy-value').textContent = state.energy.toFixed(3);
-    $('rs-mode').textContent = state.mode ? 'RELEASED FROM THE WELL' : 'PACKET AT ONE ENERGY';
+    $('rs-mode').textContent = obs(`rs-mode-${state.mode ? 1 : 0}`);
     $('rs-clock').textContent = `t = ${state.time.toFixed(1)}`;
     $('rs-tr').textContent = (state.pRight * 100).toFixed(1);
     $('rs-well').textContent = (state.pWell * 100).toFixed(1);
     $('rs-th').textContent = state.mode ? '—' : (state.tPacket * 100).toFixed(1);
     $('rs-plane').textContent = state.mode ? '—' : (state.tPlane * 100).toFixed(1);
-    $('rs-e1-label').textContent = `Resonance 1: E₁ = ${state.e1.toFixed(3)}`;
-    $('rs-e2-label').textContent = `Resonance 2: E₂ = ${state.e2.toFixed(3)}`;
+    $('rs-e1-label').textContent = obsWith('rs-res', { n: '1', s: '₁', e: state.e1.toFixed(3) });
+    $('rs-e2-label').textContent = obsWith('rs-res', { n: '2', s: '₂', e: state.e2.toFixed(3) });
     $('rs-note').textContent = state.mode
-      ? `The lowest standing wave of the gap leaks out through both walls. Its tail decays as exp(−Γ₁t) with Γ₁ = ${state.g1.toFixed(4)}: the lifetime ħ/Γ₁ is ${(1 / state.g1).toFixed(1)}, the width of the first resonance line.`
-      : 'The packet (σ = 20) holds a spread of energies; only the part inside the resonance line passes, so even on resonance about half gets through.';
-    $('rs-pause').textContent =
-      paused && state.time && !state.done ? 'Continue the run' : 'Hold the run';
+      ? obsWith('rs-note-1', { g: state.g1.toFixed(4), tau: (1 / state.g1).toFixed(1) })
+      : obs('rs-note-0');
+    $('rs-pause').textContent = obs(
+      paused && state.time && !state.done ? 'rs-continue' : 'rs-hold',
+    );
     $as(HTMLButtonElement, 'rs-pause').disabled = Boolean(state.done || (!state.time && paused));
     drawScene();
     drawZoom();
@@ -504,6 +507,8 @@ export function startResonance(engine, textPx) {
     if (document.hidden) stop();
   });
   new ResizeObserver(() => render()).observe($('rs-scene'));
+  // C4 (#79): the words follow the language switch; the C values and the drawn curves stay the same.
+  onLang(() => render());
   return {
     texts: () => texts.map((row) => ({ ...row })),
     rerender: render,

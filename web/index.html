@@ -91,52 +91,52 @@
       <p id="plot-note">Time in units of ħ/E · the dashed line is the exact barrier formula averaged over the packet's momenta</p></div>
   </section>
   <section id="two-barriers" class="resonance" aria-label="Two barriers: resonant tunnelling">
-    <div class="rs-intro"><p class="eyebrow" data-i18n="two">02 / TWO BARRIERS</p><h2 data-i18n-fallback>Two walls can be <em>clearer than one.</em></h2>
-      <p data-i18n-fallback>Two barriers of height V = 1 and width 1, four apart. At a few energies the wave runs back and forth between them in step and the pair lets the whole wave through; between those energies the pair is darker than either wall alone. Choose an energy and send a packet, or put a wave between the walls and time its escape.</p></div>
+    <div class="rs-intro"><p class="eyebrow" data-i18n="two">02 / TWO BARRIERS</p><h2><span data-i18n="rs-h">Two walls can be</span> <em data-i18n="rs-h-em">clearer than one.</em></h2>
+      <p data-i18n="rs-intro">Two barriers of height V = 1 and width 1, four apart. At a few energies the wave runs back and forth between them in step and the pair lets the whole wave through; between those energies the pair is darker than either wall alone. Choose an energy and send a packet, or put a wave between the walls and time its escape.</p></div>
     <div class="layout">
-      <section class="panel" aria-label="Two-barrier observation" data-i18n-fallback>
+      <section class="panel" aria-label="Two-barrier observation">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="rs-mode">PACKET AT ONE ENERGY</span></span><span id="rs-clock">t = 0.0</span></div>
         <div class="rs-views">
           <canvas id="rs-scene" role="img" aria-label="Probability density of the packet against position from -200 to 200, with the two barriers."></canvas>
           <canvas id="rs-zoom" role="img" aria-label="Close-up of the two barriers: the density between them, the packet energy and the two resonance energies."></canvas>
           <div id="rs-coach" class="coach coach-lab" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="rs-coach-text" class="coach-text"></p><span id="rs-coach-count" class="coach-count"></span><button id="rs-coach-skip" class="coach-skip" type="button">Skip</button></div>
         </div>
-        <section data-i18n-fallback class="legend" aria-label="Legend of the two-barrier experiment">
-          <span><i class="key reflected"></i> before the pair (x &lt; 0)</span>
-          <span><i class="key well"></i> between the barriers (1 ≤ x &lt; 5)</span>
-          <span><i class="key transmitted"></i> beyond the pair (x ≥ 6)</span>
-          <span><i class="key barrier"></i> barriers V = 1</span>
-          <span><i class="key energy"></i> packet energy E</span>
-          <span><i class="key level"></i> resonance energies E₁, E₂</span>
+        <section class="legend" aria-label="Legend of the two-barrier experiment">
+          <span><i class="key reflected"></i> <span data-i18n="rs-k-before">before the pair (x &lt; 0)</span></span>
+          <span><i class="key well"></i> <span data-i18n="rs-k-well">between the barriers (1 ≤ x &lt; 5)</span></span>
+          <span><i class="key transmitted"></i> <span data-i18n="rs-k-beyond">beyond the pair (x ≥ 6)</span></span>
+          <span><i class="key barrier"></i> <span data-i18n="rs-k-barriers">barriers V = 1</span></span>
+          <span><i class="key energy"></i> <span data-i18n="rs-k-energy">packet energy E</span></span>
+          <span><i class="key level"></i> <span data-i18n="rs-k-levels">resonance energies E₁, E₂</span></span>
         </section>
         <section class="telemetry" aria-label="Two-barrier readouts">
-          <div><span>THROUGH</span><strong id="rs-tr">—</strong><small>%</small></div>
-          <div><span>BETWEEN THE WALLS</span><strong id="rs-well">—</strong><small>%</small></div>
-          <div><span>THEORY, THIS PACKET</span><strong id="rs-th">—</strong><small>%</small></div>
-          <div><span>PLANE WAVE T(E)</span><strong id="rs-plane">—</strong><small>%</small></div>
+          <div><span><i class="key transmitted"></i> <span data-i18n="rs-t-tr">THROUGH</span></span><strong id="rs-tr">—</strong><small>%</small></div>
+          <div><span><i class="key well"></i> <span data-i18n="rs-t-well">BETWEEN THE WALLS</span></span><strong id="rs-well">—</strong><small>%</small></div>
+          <div><span><i class="dash-key"></i> <span data-i18n="rs-t-th">THEORY, THIS PACKET</span></span><strong id="rs-th">—</strong><small>%</small></div>
+          <div><span><i class="line-key"></i> <span data-i18n="rs-t-plane">PLANE WAVE T(E)</span></span><strong id="rs-plane">—</strong><small>%</small></div>
         </section>
       </section>
-      <aside class="control-panel" aria-label="Energy controls" data-i18n-fallback>
-        <p class="eyebrow">YOUR ENERGY</p><h2>Find the<br>open door.</h2>
-        <label for="rs-energy">Packet energy E <output id="rs-energy-value" for="rs-energy">0.300</output></label>
+      <aside class="control-panel" aria-label="Energy controls">
+        <p class="eyebrow" data-i18n="rs-your">YOUR ENERGY</p><h2><span data-i18n="rs-find">Find the</span><br><span data-i18n="rs-door">open door.</span></h2>
+        <label for="rs-energy"><span data-i18n="rs-energy">Packet energy E</span> <output id="rs-energy-value" for="rs-energy">0.300</output></label>
         <input id="rs-energy" type="range" min="0.05" max="0.75" step="0.005" value="0.3" disabled>
-        <div class="range-ends"><span>0.05</span><span>barrier top V = 1</span><span>0.75</span></div>
-        <button type="button" id="rs-send" class="primary" disabled><span>Send a packet at E</span> <span aria-hidden="true">→</span></button>
-        <div class="secondary-actions"><button type="button" id="rs-pause" disabled>Hold the run</button><span>width 1 · gap 4 · σ = 20</span></div>
-        <div class="experiment"><p class="eyebrow">OR TUNE TO A RESONANCE</p>
+        <div class="range-ends"><span>0.05</span><span data-i18n="rs-top">barrier top V = 1</span><span>0.75</span></div>
+        <button type="button" id="rs-send" class="primary" disabled><span data-i18n="rs-send">Send a packet at E</span> <span aria-hidden="true">→</span></button>
+        <div class="secondary-actions"><button type="button" id="rs-pause" disabled>Hold the run</button><span data-i18n="rs-dims">width 1 · gap 4 · σ = 20</span></div>
+        <div class="experiment"><p class="eyebrow" data-i18n="rs-tune">OR TUNE TO A RESONANCE</p>
           <button type="button" id="rs-e1" disabled><span id="rs-e1-label">Resonance 1</span> <span aria-hidden="true">→</span></button>
           <button type="button" id="rs-e2" disabled><span id="rs-e2-label">Resonance 2</span> <span aria-hidden="true">→</span></button>
-          <button type="button" id="rs-release" disabled>Release a wave from the well <span aria-hidden="true">→</span></button>
+          <button type="button" id="rs-release" disabled><span data-i18n="rs-release">Release a wave from the well</span> <span aria-hidden="true">→</span></button>
           <p id="rs-note">The packet (σ = 20) holds a spread of energies; only the part inside the resonance line passes, so even on resonance about half gets through.</p></div>
       </aside>
     </div>
-    <div class="analysis rs-charts" data-i18n-fallback>
-      <div class="chart-panel"><div class="chart-heading"><h2>Transmission against energy</h2><span><i class="line-key"></i> plane wave T(E) · <i class="dash-key"></i> this packet (σ = 20) · <i class="dot-key"></i> your runs</span></div>
+    <div class="analysis rs-charts">
+      <div class="chart-panel"><div class="chart-heading"><h2 data-i18n="rs-curve-h">Transmission against energy</h2><span><i class="line-key"></i> <span data-i18n="rs-c-plane">plane wave T(E)</span> · <i class="dash-key"></i> <span data-i18n="rs-c-packet">this packet (σ = 20)</span> · <i class="dot-key"></i> <span data-i18n="rs-c-runs">your runs</span></span></div>
         <canvas id="rs-curve" role="img" aria-label="Transmission of the pair against energy, with the two resonances marked"></canvas>
-        <p>Transfer matrices in C · energy in units of ħ = m = 1 · Γ is the full width at half maximum, τ = ħ/Γ the lifetime</p></div>
-      <div class="chart-panel"><div class="chart-heading"><h2 id="rs-time-title">Where the probability is, over time</h2><span id="rs-time-key"><i class="line-key well-line"></i> between the walls · <i class="line-key"></i> beyond the pair · <i class="dash-key"></i> theory</span></div>
+        <p data-i18n="rs-curve-note">Transfer matrices in C · energy in units of ħ = m = 1 · Γ is the full width at half maximum, τ = ħ/Γ the lifetime</p></div>
+      <div class="chart-panel"><div class="chart-heading"><h2 id="rs-time-title" data-i18n="rs-time-h">Where the probability is, over time</h2><span id="rs-time-key"><i class="line-key well-line"></i> <span data-i18n="rs-tk-well">between the walls</span> · <i class="line-key"></i> <span data-i18n="rs-tk-beyond">beyond the pair</span> · <i class="dash-key"></i> <span data-i18n="rs-tk-theory">theory</span></span></div>
         <canvas id="rs-time" role="img" aria-label="Probability between the barriers and beyond them against time, on a logarithmic scale"></canvas>
-        <p id="rs-time-note">Logarithmic scale: a straight falling line is an exponential decay</p></div>
+        <p id="rs-time-note" data-i18n="rs-time-note">Logarithmic scale: a straight falling line is an exponential decay</p></div>
     </div>
   </section>
   <section id="two-slits" class="slits" aria-label="Two slits: interference of one wave">
