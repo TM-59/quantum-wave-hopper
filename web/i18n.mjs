@@ -84,6 +84,57 @@ export const OBS = {
     'ax-x': 'position x (ħ = m = 1)',
     'ax-t': 'time t [ħ/E units]',
     'ax-p': 'P [%]',
+    'rs-h': 'Two walls can be',
+    'rs-h-em': 'clearer than one.',
+    'rs-intro':
+      'Two barriers of height V = 1 and width 1, four apart. At a few energies the wave runs back and forth between them in step and the pair lets the whole wave through; between those energies the pair is darker than either wall alone. Choose an energy and send a packet, or put a wave between the walls and time its escape.',
+    'rs-k-before': 'before the pair (x < 0)',
+    'rs-k-well': 'between the barriers (1 ≤ x < 5)',
+    'rs-k-beyond': 'beyond the pair (x ≥ 6)',
+    'rs-k-barriers': 'barriers V = 1',
+    'rs-k-energy': 'packet energy E',
+    'rs-k-levels': 'resonance energies E₁, E₂',
+    'rs-t-tr': 'THROUGH',
+    'rs-t-well': 'BETWEEN THE WALLS',
+    'rs-t-th': 'THEORY, THIS PACKET',
+    'rs-t-plane': 'PLANE WAVE T(E)',
+    'rs-your': 'YOUR ENERGY',
+    'rs-find': 'Find the',
+    'rs-door': 'open door.',
+    'rs-energy': 'Packet energy E',
+    'rs-top': 'barrier top V = 1',
+    'rs-send': 'Send a packet at E',
+    'rs-dims': 'width 1 · gap 4 · σ = 20',
+    'rs-tune': 'OR TUNE TO A RESONANCE',
+    'rs-release': 'Release a wave from the well',
+    'rs-curve-h': 'Transmission against energy',
+    'rs-c-plane': 'plane wave T(E)',
+    'rs-c-packet': 'this packet (σ = 20)',
+    'rs-c-runs': 'your runs',
+    'rs-curve-note':
+      'Transfer matrices in C · energy in units of ħ = m = 1 · Γ is the full width at half maximum, τ = ħ/Γ the lifetime',
+    'rs-time-h': 'Where the probability is, over time',
+    'rs-tk-well': 'between the walls',
+    'rs-tk-beyond': 'beyond the pair',
+    'rs-tk-theory': 'theory',
+    'rs-time-note': 'Logarithmic scale: a straight falling line is an exponential decay',
+    'rs-mode-0': 'PACKET AT ONE ENERGY',
+    'rs-mode-1': 'RELEASED FROM THE WELL',
+    'rs-res': 'Resonance {n}: E{s} = {e}',
+    'rs-note-0':
+      'The packet (σ = 20) holds a spread of energies; only the part inside the resonance line passes, so even on resonance about half gets through.',
+    'rs-note-1':
+      'The lowest standing wave of the gap leaks out through both walls. Its tail decays as exp(−Γ₁t) with Γ₁ = {g}: the lifetime ħ/Γ₁ is {tau}, the width of the first resonance line.',
+    'rs-hold': 'Hold the run',
+    'rs-continue': 'Continue the run',
+    'rs-ax-x': 'position x',
+    'rs-ax-top': '|ψ|², top {v}',
+    'rs-ax-zoom-top': '|ψ|² top {v}',
+    'rs-ax-zoom': 'close-up x',
+    'rs-ax-t': 'T [%]',
+    'rs-ax-e': 'energy E',
+    'rs-ax-p': 'P [%], log scale',
+    'rs-ax-time': 'time t',
   },
   ja: {
     eyebrow: 'トンネル効果の観測所',
@@ -161,6 +212,56 @@ export const OBS = {
     'ax-x': '位置 x(ħ = m = 1)',
     'ax-t': '時間 t [ħ/E 単位]',
     'ax-p': 'P [%]',
+    'rs-h': '2 枚の壁が',
+    'rs-h-em': '1 枚より透けることがある。',
+    'rs-intro':
+      '高さ V = 1・幅 1 の障壁 2 枚を 4 離して置く。いくつかのエネルギーでは波が壁の間を拍子をそろえて往復し、2 枚で波の全部を通す。そのあいだのエネルギーでは、2 枚はどちらか 1 枚よりも暗い。エネルギーを選んで波束を送るか、壁の間に波を置いて抜け出す時間を測ろう。',
+    'rs-k-before': '2 枚の手前(x < 0)',
+    'rs-k-well': '壁の間(1 ≤ x < 5)',
+    'rs-k-beyond': '2 枚の向こう(x ≥ 6)',
+    'rs-k-barriers': '障壁 V = 1',
+    'rs-k-energy': '波束のエネルギー E',
+    'rs-k-levels': '共鳴のエネルギー E₁・E₂',
+    'rs-t-tr': '通過(実測)',
+    'rs-t-well': '壁の間(実測)',
+    'rs-t-th': 'この波束の理論',
+    'rs-t-plane': '平面波の T(E)',
+    'rs-your': 'あなたのエネルギー',
+    'rs-find': '開いている',
+    'rs-door': '扉を探す。',
+    'rs-energy': '波束のエネルギー E',
+    'rs-top': '障壁の上端 V = 1',
+    'rs-send': 'E で波束を送る',
+    'rs-dims': '幅 1 · 間 4 · σ = 20',
+    'rs-tune': 'または共鳴に合わせる',
+    'rs-release': '壁の間から波を放つ',
+    'rs-curve-h': 'エネルギーと透過',
+    'rs-c-plane': '平面波の T(E)',
+    'rs-c-packet': 'この波束(σ = 20)',
+    'rs-c-runs': 'あなたの走り',
+    'rs-curve-note': 'C の転送行列 · エネルギーは ħ = m = 1 の単位 · Γ は半値全幅、τ = ħ/Γ は寿命',
+    'rs-time-h': '確率がどこにあるか(時間ごと)',
+    'rs-tk-well': '壁の間',
+    'rs-tk-beyond': '2 枚の向こう',
+    'rs-tk-theory': '理論',
+    'rs-time-note': '対数の目盛り: まっすぐ下がる線は指数の減衰',
+    'rs-mode-0': '1 つのエネルギーの波束',
+    'rs-mode-1': '壁の間から放った波',
+    'rs-res': '共鳴 {n}: E{s} = {e}',
+    'rs-note-0':
+      '波束(σ = 20)はエネルギーに幅を持つ。共鳴の線の内側の分だけが通るので、共鳴でも通るのは約半分。',
+    'rs-note-1':
+      '壁の間の一番低い定在波が、両方の壁から漏れ出す。尾は exp(−Γ₁t) で減り、Γ₁ = {g}。寿命 ħ/Γ₁ は {tau} で、1 番目の共鳴の線の幅に当たる。',
+    'rs-hold': '止める',
+    'rs-continue': '続ける',
+    'rs-ax-x': '位置 x',
+    'rs-ax-top': '|ψ|²、上端 {v}',
+    'rs-ax-zoom-top': '|ψ|² 上端 {v}',
+    'rs-ax-zoom': '拡大した x',
+    'rs-ax-t': 'T [%]',
+    'rs-ax-e': 'エネルギー E',
+    'rs-ax-p': 'P [%](対数)',
+    'rs-ax-time': '時間 t',
   },
 };
 
@@ -177,6 +278,15 @@ export const getLang = () => current;
  */
 export function obs(key) {
   return OBS[current][key] ?? OBS.en[key] ?? key;
+}
+
+/**
+ * The word for `key` with each {name} replaced by its value (numbers the C adapter computed).
+ * @param {string} key
+ * @param {Record<string, string>} values
+ */
+export function obsWith(key, values) {
+  return obs(key).replace(/\{(\w+)\}/g, (whole, name) => values[name] ?? whole);
 }
 
 /**
