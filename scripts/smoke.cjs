@@ -1023,8 +1023,8 @@ async function run() {
     `the observatory words in Japanese (${JSON.stringify(words)})`,
   );
   check(
-    words.resonance === 'en' && words.slits === 'en' && words.story === 'ja',
-    'untranslated panels are marked English, the story stays Japanese',
+    words.resonance === 'ja' && words.slits === 'ja' && words.story === 'ja',
+    'the two-barrier and two-slit panels (#79, #80) and the story are Japanese',
   );
   check(words.mute === '音楽を消す', 'the mute button is named in Japanese');
   await page.locator('#lang').click();
@@ -1071,6 +1071,39 @@ async function run() {
     `the single barrier in Japanese (${JSON.stringify(barrier)})`,
   );
   await capture(page, 'observatory-ja');
+  // #79 C4 and #80 C5: the two-barrier and two-slit panels and their drawn words follow the same switch.
+  const labs = await page.evaluate(() => {
+    const text = (/** @type {string} */ sel) =>
+      document.querySelector(sel)?.textContent?.trim() ?? '';
+    return {
+      rsMode: text('#rs-mode'),
+      rsSend: text('#rs-send span'),
+      rsE1: text('#rs-e1-label'),
+      rsPause: text('#rs-pause'),
+      slMode: text('#sl-mode'),
+      slSend: text('#sl-send span'),
+      slNote: text('#sl-note'),
+      english: [...document.querySelectorAll('body [lang="en"]')].map((el) => el.id || el.tagName),
+      drawn: window.__tmGate.texts().map((row) => row.text),
+    };
+  });
+  check(
+    labs.rsMode === '1 つのエネルギーの波束' &&
+      labs.rsSend === 'E で波束を送る' &&
+      labs.rsE1.startsWith('共鳴 1: E₁ = ') &&
+      labs.rsPause === '止める' &&
+      labs.slMode === '両方のスリットが開いている' &&
+      labs.slSend === '波を送る' &&
+      labs.slNote.startsWith('明るい縞は') &&
+      labs.english.length === 0,
+    `the two-barrier and two-slit panels in Japanese (${JSON.stringify(labs)})`,
+  );
+  await page
+    .locator('#two-barriers')
+    .screenshot({ path: 'docs/images/two-barriers-ja.jpg', type: 'jpeg', quality: 86 });
+  await page
+    .locator('#two-slits')
+    .screenshot({ path: 'docs/images/two-slits-ja.jpg', type: 'jpeg', quality: 86 });
 
   await walkThrough(async () => {
     const pg = await context.newPage();
