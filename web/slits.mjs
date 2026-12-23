@@ -1,5 +1,7 @@
 // The double-slit experiment (M3): the C adapter src/slits.c evolves the 2D wave (wave2d.c), paints the density,
 // measures the far-field screen and draws the particles by its counter; this module only reads numbers and draws.
+import { obs, obsWith, onLang } from './i18n.mjs';
+
 /** @param {string} id */
 const $ = (id) => {
   const element = document.getElementById(id);
@@ -56,7 +58,6 @@ const STEPS_PER_TICK = 3,
   MEASURE_EVERY = 15,
   PARTICLES_PER_TICK = 25,
   PARTICLES_MAX = 6000;
-const MODES = ['BOTH SLITS OPEN', 'SLIT B CLOSED', 'SLIT A CLOSED', 'WATCHING WHICH SLIT'];
 const COLOURS = {
   measured: '#56b4e9',
   theory: '#f0e4c8',
@@ -217,7 +218,7 @@ export function startSlits(engine, textPx) {
     ctx.font = `${axis}px system-ui`;
     ctx.fillStyle = '#c9cfe3';
     ctx.textAlign = 'left';
-    ctx.fillText(`|ψ|², colour = phase of ψ`, ox, oy - 6);
+    ctx.fillText(obs('sl-ax-wave'), ox, oy - 6);
     ctx.textAlign = 'right';
     ctx.fillText(`t = ${state.time.toFixed(1)}`, ox + size, oy - 6);
     ctx.textAlign = 'center';
@@ -246,7 +247,7 @@ export function startSlits(engine, textPx) {
     ctx.font = `${small}px system-ui`;
     ctx.fillStyle = '#c9cfe3';
     ctx.textAlign = 'left';
-    ctx.fillText(`screen at L = ${state.screenL}`, left, top - 6);
+    ctx.fillText(obsWith('sl-ax-screen', { l: String(state.screenL) }), left, top - 6);
     ctx.strokeStyle = '#ffffff40';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -304,7 +305,7 @@ export function startSlits(engine, textPx) {
     ctx.fillText(`+${half}`, w - right, top + small);
     ctx.fillText(`−${half}`, w - right, h - bottom - 4);
     ctx.textAlign = 'left';
-    ctx.fillText('intensity →', left + 4, h - 6);
+    ctx.fillText(obs('sl-ax-int'), left + 4, h - 6);
   }
   function drawParticles() {
     const { ctx, w, h } = canvasSize($as(HTMLCanvasElement, 'sl-particles'));
@@ -363,9 +364,9 @@ export function startSlits(engine, textPx) {
     for (const y of [-100, -50, 0, 50, 100])
       if (Math.abs(y) <= half) ctx.fillText(String(y), X(y), base + small + 6);
     ctx.textAlign = 'left';
-    ctx.fillText(`${particles.length} particles`, left, top - 4);
+    ctx.fillText(obsWith('sl-ax-count', { n: String(particles.length) }), left, top - 4);
     ctx.textAlign = 'right';
-    ctx.fillText('screen position y', w - right, h - 2);
+    ctx.fillText(obs('sl-ax-y'), w - right, h - 2);
   }
   function render() {
     lambdaInput.value = String(state.lambda);
@@ -377,7 +378,7 @@ export function startSlits(engine, textPx) {
     scrambleInput.value = String(state.scramble);
     $('sl-scramble-value').textContent = `${(state.scramble / Math.PI).toFixed(2)} π`;
     $('sl-scramble-row').hidden = state.mode !== 3;
-    $('sl-mode').textContent = MODES[state.mode];
+    $('sl-mode').textContent = obs(`sl-mode-${state.mode}`);
     $('sl-clock').textContent = `t = ${state.time.toFixed(1)} / ${state.tMax.toFixed(1)}`;
     const ready = state.measuredAt >= 0;
     $('sl-spacing').textContent =
@@ -389,12 +390,16 @@ export function startSlits(engine, textPx) {
     $('sl-count').textContent = String(particles.length);
     $('sl-note').textContent =
       state.mode === 3
-        ? `Each run through slit B gets a random phase from [−Φ, Φ]. The cross term is multiplied by sin Φ / Φ = ${state.coherence.toFixed(2)}: at Φ = π it is gone and the screen is the sum of the two one-slit patterns.`
+        ? obsWith('sl-note-3', { c: state.coherence.toFixed(2) })
         : state.mode === 0
-          ? `Bright fringes every L tan(asin(λ/d)) = ${state.spacing.toFixed(1)} on the screen (λL/d = ${((state.lambda * state.screenL) / state.sep).toFixed(1)}); the one-slit envelope has its first zero at sin θ = λ/a.`
-          : 'One slit open: a single broad envelope and no fringes. The light below the slit leans the wave toward the dim side, which Fraunhofer leaves out.';
-    $('sl-pause').textContent =
-      paused && state.time && !state.done ? 'Continue the run' : 'Hold the run';
+          ? obsWith('sl-note-0', {
+              s: state.spacing.toFixed(1),
+              f: ((state.lambda * state.screenL) / state.sep).toFixed(1),
+            })
+          : obs('sl-note-1');
+    $('sl-pause').textContent = obs(
+      paused && state.time && !state.done ? 'sl-continue' : 'sl-hold',
+    );
     $as(HTMLButtonElement, 'sl-pause').disabled = Boolean(state.done || (!state.time && paused));
     $as(HTMLButtonElement, 'sl-fire').disabled = !state.done;
     drawWave();
@@ -457,6 +462,8 @@ export function startSlits(engine, textPx) {
     }
   });
   new ResizeObserver(() => render()).observe($('sl-wave'));
+  // C5 (#80): the words follow the language switch; the C image, the screen and the particles stay the same.
+  onLang(() => render());
   return {
     texts: () => texts.map((row) => ({ ...row })),
     rerender: render,
