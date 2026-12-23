@@ -1,6 +1,7 @@
 // The two-barrier experiment (M2): the C adapter src/resonance.c evolves the wave, finds the resonances and
 // computes every transmission; this module only reads plain numbers and draws them.
 import { obs, obsWith, onLang } from './i18n.mjs';
+import { reach } from './reach.mjs';
 
 /** @param {string} id */
 const $ = (id) => {
@@ -81,6 +82,8 @@ export function startResonance(engine, textPx) {
   let curvePacket = [];
   /** @type {{ time: number, pWell: number, pRight: number }[]} */
   let samples = [];
+  /** @type {{ energy: number, pRight: number }[]} runs that covered the view with their agreement (A4 #93) */
+  const moments = [];
   /** @type {{ energy: number, pRight: number, theory: number }[]} */
   const runs = [];
   let paused = true,
@@ -454,6 +457,7 @@ export function startResonance(engine, textPx) {
       paused && state.time && !state.done ? 'rs-continue' : 'rs-hold',
     );
     $as(HTMLButtonElement, 'rs-pause').disabled = Boolean(state.done || (!state.time && paused));
+    $('rs-views').dataset.running = String(!paused && !state.done && state.time > 0);
     drawScene();
     drawZoom();
     drawCurve();
@@ -481,6 +485,16 @@ export function startResonance(engine, textPx) {
           if (state.mode === 0 && !recorded) {
             runs.push({ energy: state.energy, pRight: state.pRight, theory: state.tPacket });
             recorded = true;
+            // A4 (#93): a packet that passed as the packet theory says (within 1 %, as tests/test_resonance.c
+            // checks) covers the view. A run that does not agree is not a failure: nothing is shown.
+            if (Math.abs(state.pRight / state.tPacket - 1) < 0.01) {
+              const values = {
+                p: (state.pRight * 100).toFixed(1),
+                t: (state.tPacket * 100).toFixed(1),
+              };
+              reach('ok', obsWith('rs-reach', values), obsWith('rs-reach-sub', values), 'rs-reach');
+              moments.push({ energy: state.energy, pRight: state.pRight });
+            }
           }
         }
         render();
@@ -513,7 +527,13 @@ export function startResonance(engine, textPx) {
     texts: () => texts.map((row) => ({ ...row })),
     rerender: render,
     get snapshot() {
-      return { ...state, paused, runs: runs.map((r) => ({ ...r })), samples: samples.length };
+      return {
+        ...state,
+        paused,
+        runs: runs.map((r) => ({ ...r })),
+        samples: samples.length,
+        moments: moments.map((m) => ({ ...m })),
+      };
     },
   };
 }
