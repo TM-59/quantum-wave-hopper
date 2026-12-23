@@ -9,23 +9,23 @@ export const LESSONS = {
   observe: [
     {
       en: 'Set the barrier: drag Barrier height V (or press W / S). Energies and lengths are in units where ħ = m = 1.',
-      ja: '障壁を決める。「Barrier height V」を動かす(または W / S)。エネルギーと長さは ħ = m = 1 の単位。',
+      ja: '障壁を決める。「障壁の高さ V」を動かす(または W / S)。エネルギーと長さは ħ = m = 1 の単位。',
     },
     {
       en: 'Press Launch (or Space). The C solver moves the wave packet toward the barrier; this page only draws it.',
-      ja: '「Launch」を押す(または Space)。C のソルバが波束を障壁へ進め、この画面は描くだけ。',
+      ja: '「波束を送る」を押す(または Space)。C のソルバが波束を障壁へ進め、この画面は描くだけ。',
     },
     {
       en: 'Press Pause (or P) to hold the wave and look at the density |ψ|² on both sides of the barrier.',
-      ja: '「Pause」(または P)で波を止め、障壁の両側の密度 |ψ|² を見る。',
+      ja: '「止める」(または P)で波を止め、障壁の両側の密度 |ψ|² を見る。',
     },
     {
       en: 'Press Resume and wait for the split. Hop rides the highest density only as decoration: it is not where a particle is measured.',
-      ja: '「Resume」で再開し、分かれるのを待つ。Hop は密度の一番高い所に乗る飾りで、粒子を測った位置ではない。',
+      ja: '「再開」で再開し、分かれるのを待つ。Hop は密度の一番高い所に乗る飾りで、粒子を測った位置ではない。',
     },
     {
       en: 'Read Transmitted next to Theory T, the exact barrier formula. Then press Exactly half to start again from a preset.',
-      ja: '「Transmitted」を、障壁の厳密な式「Theory T」と見比べる。次に「Exactly half」で、決まった条件からやり直す。',
+      ja: '「通過(実測)」を、障壁の厳密な式「理論 T」と見比べる。次に「ちょうど半分(理論)」で、決まった条件からやり直す。',
     },
   ],
   // B2 (#72): one night of The Far Side. The counter's draws stay in C; the solver's share is never shown.
@@ -36,7 +36,7 @@ export const LESSONS = {
     },
     {
       en: 'Turn the dial (Barrier height V, or W / S) to choose tonight’s setting.',
-      ja: 'ダイヤル(「Barrier height V」、または W / S)を回して、今夜の設定を選ぶ。',
+      ja: 'ダイヤル(「障壁の高さ V」、または W / S)を回して、今夜の設定を選ぶ。',
     },
     {
       en: 'Fire a shot. The counter clicks for each particle found on the far side: you see the count, not the solver’s share.',
