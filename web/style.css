@@ -1598,7 +1598,8 @@ body[data-mode="story"] #chart-key {
 }
 /* C2 (#77): the night's readouts carry the same icons as the corner meter (battery, clock, band) plus a failure ring,
    a shot dot and a stack for the pooled count, so each number is found by its shape before its name. */
-.sd-label {
+/* .story-data span sets display: block; the label row needs flex so the icon keeps its 14px box. */
+.story-data .sd-label {
   display: flex;
   align-items: center;
   gap: 6px;
