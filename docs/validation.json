@@ -1,6 +1,6 @@
 {
-  "checks": 173,
-  "seconds": 172.270307055,
+  "checks": 241,
+  "seconds": 177.874378157,
   "equivalence": {
     "rows": 102,
     "columns": 25,
@@ -45,7 +45,7 @@
     "onResonance": {
       "pRight": 0.5026447477277787,
       "theory": 0.5013355059734005,
-      "wellPeak": 0.375660315849441,
+      "wellPeak": 0.3739721036795994,
       "time": 822.6500000000001
     },
     "offResonance": {
@@ -67,13 +67,18 @@
     "visibility": 0.999319954994719,
     "visibilityTheory": 0.9999065652937394,
     "through": 0.22774888863212955,
-    "particles": 2375,
+    "particles": 2300,
     "watchedVisibility": 0.14132367532555665,
     "oneSlitVisibility": 0.16526725271175854
   },
   "screenshots": [
     "before-terminal.jpg",
+    "coach-observe.jpg",
+    "coach-story.jpg",
+    "coach-two-barriers.jpg",
+    "coach-two-slits.jpg",
     "half-through.jpg",
+    "howto-ja.jpg",
     "mobile.jpg",
     "observatory.jpg",
     "split-complete.jpg",
