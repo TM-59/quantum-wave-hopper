@@ -696,7 +696,7 @@ async function run() {
   );
   check(Math.abs(standard.norm - 1) < 1e-10, 'norm conserved in the browser');
   check(
-    !standard.goal && (await page.locator('#goal').isHidden()),
+    !standard.goal && (await page.locator('#goal').isHidden()) && standard.goalLog.length === 0,
     'one third is not reported as half',
   );
   await capture(page, 'split-complete');
@@ -710,6 +710,10 @@ async function run() {
     `half demo reaches the goal (${half.pRight})`,
   );
   check(await page.locator('#goal').isVisible(), 'goal banner shown');
+  check(
+    half.goalLog.length === 1 && half.goalLog[0].lab === 'barrier',
+    `half through covers the view once (${JSON.stringify(half.goalLog)})`,
+  );
   await capture(page, 'half-through');
   // Manual play towards the goal: lowering the barrier lets more through.
   await page.getByRole('button', { name: 'Launch the packet' }).click();
@@ -787,6 +791,12 @@ async function run() {
     `on resonance the packet passes as theory says (${onRes.pRight} vs ${onRes.tPacket})`,
   );
   check(
+    onRes.moments.length === 1 &&
+      onRes.moments[0].energy === onRes.e1 &&
+      (await page.locator('#rs-reach').isVisible()),
+    `the agreement on resonance covers the two-barrier view (${JSON.stringify(onRes.moments)})`,
+  );
+  check(
     onRes.pRight > 0.45 &&
       wellPeak > 0.1 &&
       Math.abs(onRes.norm - 1) < 1e-10 &&
@@ -832,6 +842,10 @@ async function run() {
     q.done && Math.abs(q.spacingMeasured / q.spacing - 1) < 0.05 && q.visibility > 0.95,
     `two slits: fringe ${q.spacingMeasured} vs L tan asin(λ/d) ${q.spacing}, visibility ${q.visibility}`,
   );
+  check(
+    q.moments.length === 1 && (await page.locator('#sl-reach').isVisible()),
+    `the finished screen with both slits covers the slit view (${q.moments.length})`,
+  );
   await page.clock.runFor(1500);
   q = await sl();
   check(q.particles > 500 && q.firing, `particles land one at a time (${q.particles})`);
@@ -848,8 +862,8 @@ async function run() {
   await page.clock.runFor(1500);
   q = await sl();
   check(
-    q.done && q.mode === 3 && q.visibility < 0.3 && q.coherence < 1e-12,
-    `watching which slit removes the fringes (visibility ${q.visibility})`,
+    q.done && q.mode === 3 && q.visibility < 0.3 && q.coherence < 1e-12 && q.moments.length === 1,
+    `watching which slit removes the fringes (visibility ${q.visibility}), with no celebration`,
   );
   const watched = q;
   await shoot('#two-slits', 'two-slits-watched');
