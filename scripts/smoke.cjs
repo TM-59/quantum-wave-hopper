@@ -293,33 +293,35 @@ async function playStory(page, choices, shots = [], tap = false) {
 }
 
 /**
- * #71–#73: the walk-through waits for real input and moves one step per input the C model reports.
+ * #71–#74: the walk-through waits for real input and moves one step per input the C model reports.
  * @param {Page} page
+ * @param {string} [id]  the card: coach (observatory and story), rs-coach (two barriers), sl-coach (two slits)
  */
-const coachState = (page) =>
-  page.evaluate(() => {
-    const box = document.getElementById('coach');
-    const target = document.querySelector('.coach-target');
+const coachState = (page, id = 'coach') =>
+  page.evaluate((card) => {
+    const box = document.getElementById(card);
+    const target = document.querySelector(`[data-coach-by="${card}"]`);
     return {
       shown: box instanceof HTMLElement && !box.hidden,
       kind: box?.dataset.kind ?? '',
-      count: box?.hidden ? '' : (document.getElementById('coach-count')?.textContent ?? ''),
-      text: document.getElementById('coach-text')?.textContent ?? '',
+      count: box?.hidden ? '' : (document.getElementById(`${card}-count`)?.textContent ?? ''),
+      text: document.getElementById(`${card}-text`)?.textContent ?? '',
       target: target ? `#${target.id}` : '',
     };
-  });
+  }, id);
 /**
  * Runs the page clock in short slices until the coach shows `count` (at most `ms`).
  * @param {Page} page
  * @param {string} count
  * @param {number} ms
+ * @param {string} [id]
  */
-async function coachUntil(page, count, ms = 4000) {
+async function coachUntil(page, count, ms = 4000, id = 'coach') {
   for (let spent = 0; spent < ms; spent += 200) {
-    if ((await coachState(page)).count === count) return true;
+    if ((await coachState(page, id)).count === count) return true;
     await page.clock.runFor(200);
   }
-  return (await coachState(page)).count === count;
+  return (await coachState(page, id)).count === count;
 }
 /**
  * @param {() => Promise<Page>} newPage  a tracked page of the main context
@@ -383,6 +385,88 @@ async function walkThrough(newPage, origin) {
   await fresh.locator('#coach-skip').click();
   await fresh.clock.runFor(100);
   check(!(await coachState(fresh)).shown, 'Skip ends the observatory lesson');
+  await fresh.close();
+}
+
+/**
+ * #74: the two-barrier and two-slit cards start when their picture comes into view and wait for your input.
+ * @param {() => Promise<Page>} newPage
+ * @param {string} origin
+ */
+async function labWalkThrough(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/`);
+  await page.clock.runFor(500);
+  check(
+    !(await coachState(page, 'rs-coach')).shown,
+    'the two-barrier card waits until its picture is seen',
+  );
+  await page.locator('#rs-scene').scrollIntoViewIfNeeded();
+  check(await coachUntil(page, '1/4', 2000, 'rs-coach'), 'the two-barrier card starts in view');
+  check((await coachState(page, 'rs-coach')).target === '#rs-energy', 'it points at the energy');
+  await page.clock.runFor(2000);
+  const rs = () => page.evaluate(() => window.rsView.snapshot);
+  check((await rs()).time === 0, 'the two-barrier card does not send a packet');
+  // Near E₁ the wave piles up between the walls, so the run is still going when you reach Hold.
+  await page.locator('#rs-energy').fill('0.165');
+  check(await coachUntil(page, '2/4', 4000, 'rs-coach'), 'your energy moves it to Send');
+  check(Math.abs((await rs()).energy - 0.165) < 1e-12, 'the energy stays where you put it');
+  await page.locator('#rs-send').click();
+  check(await coachUntil(page, '3/4', 4000, 'rs-coach'), 'sending moves it to Hold');
+  await page.locator('#rs-pause').click();
+  const held = await rs();
+  check(held.paused && !held.done, `the two-barrier run is held (t = ${held.time})`);
+  check(await coachUntil(page, '4/4', 4000, 'rs-coach'), 'holding moves it to the curve');
+  check(
+    /THROUGH|σ = 20/.test((await coachState(page, 'rs-coach')).text),
+    'the last step names the readouts',
+  );
+  await page
+    .locator('#two-barriers')
+    .screenshot({ path: 'docs/images/coach-two-barriers.jpg', type: 'jpeg', quality: 86 });
+  await page.locator('#rs-pause').click();
+  check(
+    await coachUntil(page, '', 8000, 'rs-coach'),
+    'the finished C run ends the two-barrier lesson',
+  );
+  check((await rs()).runs.length === 1, 'the lesson added no run of its own');
+  await page.locator('#sl-wave').scrollIntoViewIfNeeded();
+  check(await coachUntil(page, '1/5', 2000, 'sl-coach'), 'the two-slit card starts in view');
+  const sl = () => page.evaluate(() => window.slView.snapshot);
+  await page.locator('#sl-sep').fill('8.4');
+  check(await coachUntil(page, '2/5', 4000, 'sl-coach'), 'your slits move it to Send');
+  await page.locator('#sl-send').click();
+  check(await coachUntil(page, '3/5', 4000, 'sl-coach'), 'sending moves it to Hold');
+  await page.locator('#sl-pause').click();
+  check(await coachUntil(page, '4/5', 4000, 'sl-coach'), 'holding moves it to the screen');
+  await page
+    .locator('#two-slits')
+    .screenshot({ path: 'docs/images/coach-two-slits.jpg', type: 'jpeg', quality: 86 });
+  await page.locator('#sl-pause').click();
+  check(await coachUntil(page, '5/5', 8000, 'sl-coach'), 'the C screen moves it to the particles');
+  check(
+    /never go back|波へ戻らない/.test((await coachState(page, 'sl-coach')).text),
+    'the particle step says they stay out of the wave',
+  );
+  check(await coachUntil(page, '', 4000, 'sl-coach'), 'landed particles end the two-slit lesson');
+  const q = await sl();
+  check(q.done && Math.abs(q.sep - 8.4) < 1e-12, 'the slits stay where you put them');
+  await page.close();
+  // A new tab starts again (nothing is stored); Skip ends the two-barrier lesson.
+  const fresh = await newPage();
+  await ready(fresh, `${origin}/?lang=ja`);
+  await fresh.locator('#rs-scene').scrollIntoViewIfNeeded();
+  check(
+    await coachUntil(fresh, '1/4', 2000, 'rs-coach'),
+    'a new tab starts the two-barrier card again',
+  );
+  check(
+    /エネルギー/.test((await coachState(fresh, 'rs-coach')).text),
+    'the card speaks Japanese on a Japanese page',
+  );
+  await fresh.locator('#rs-coach-skip').click();
+  await fresh.clock.runFor(300);
+  check(!(await coachState(fresh, 'rs-coach')).shown, 'Skip ends the two-barrier lesson');
   await fresh.close();
 }
 
@@ -818,6 +902,11 @@ async function run() {
   );
 
   await walkThrough(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
+  await labWalkThrough(async () => {
     const pg = await context.newPage();
     track(pg);
     return pg;
