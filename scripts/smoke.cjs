@@ -492,6 +492,90 @@ async function labWalkThrough(newPage, origin) {
   await fresh.close();
 }
 
+/**
+ * #75: the how-to-play page lists every walk-through, marks what this tab read, and "Practise again" only shows
+ * the card once more (no run, no change to the C values, nothing stored).
+ * @param {() => Promise<Page>} newPage
+ * @param {string} origin
+ */
+async function howToPlay(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/`);
+  await page.clock.runFor(100);
+  /** @returns {Promise<{open: boolean, lessons: {name: string, state: string, steps: number}[]}>} */
+  const howto = () =>
+    page.evaluate(() => ({
+      open: /** @type {HTMLDialogElement} */ (document.getElementById('howto')).open,
+      lessons: [...document.querySelectorAll('.howto-lesson')].map((el) => ({
+        name: /** @type {HTMLElement} */ (el).dataset.lesson ?? '',
+        state: el.querySelector('.howto-state')?.textContent ?? '',
+        steps: el.querySelectorAll('li').length,
+      })),
+    }));
+  await page.locator('#howto-open').click();
+  let h = await howto();
+  check(
+    h.open &&
+      h.lessons.map((l) => `${l.name}:${l.steps}`).join(' ') ===
+        'observe:5 story:4 resonance:4 slits:5',
+    `the how-to-play page lists every walk-through (${JSON.stringify(h.lessons)})`,
+  );
+  check(
+    h.lessons.every((l) => l.state === 'not read yet'),
+    'a new tab has read nothing',
+  );
+  await page.locator('#howto-close').click();
+  await page.locator('#coach-skip').click();
+  await page.clock.runFor(100);
+  await page.locator('#howto-open').click();
+  h = await howto();
+  check(
+    h.lessons[0].state === 'read in this tab',
+    'a skipped walk-through is marked read for this tab',
+  );
+  const before = await snapshot(page);
+  await page.locator('.howto-practise[data-lesson="observe"]').click();
+  check(!(await howto()).open, 'Practise again closes the page');
+  check(await coachUntil(page, '1/5'), 'Practise again runs the observatory card once more');
+  const after = await snapshot(page);
+  check(
+    after.time === before.time &&
+      after.height === before.height &&
+      after.left === before.left &&
+      after.mode === before.mode &&
+      after.samples === before.samples,
+    'practising changes no C value and starts no run',
+  );
+  await page.locator('#rs-scene').scrollIntoViewIfNeeded();
+  check(await coachUntil(page, '1/4', 2000, 'rs-coach'), 'the two-barrier card starts in view');
+  await page.locator('#rs-coach-skip').click();
+  await page.clock.runFor(300);
+  const runs = (await page.evaluate(() => window.rsView.snapshot)).runs.length;
+  await page.locator('#howto-open').click();
+  await page.locator('.howto-practise[data-lesson="resonance"]').click();
+  check(
+    await coachUntil(page, '1/4', 2000, 'rs-coach'),
+    'Practise again runs the two-barrier card once more',
+  );
+  check(
+    (await page.evaluate(() => window.rsView.snapshot)).runs.length === runs,
+    'practising the two barriers adds no run',
+  );
+  await page.close();
+  const ja = await newPage();
+  await ready(ja, `${origin}/?lang=ja`);
+  await ja.locator('#howto-open').click();
+  check(
+    (await ja.locator('#howto-title').textContent()) === '遊び方' &&
+      (await ja.locator('.howto-practise').first().textContent()) === 'もう一度練習',
+    'the how-to-play page speaks Japanese on a Japanese page',
+  );
+  await ja
+    .locator('#howto')
+    .screenshot({ path: 'docs/images/howto-ja.jpg', type: 'jpeg', quality: 86 });
+  await ja.close();
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -933,6 +1017,11 @@ async function run() {
     track(pg);
     return pg;
   }, origin);
+  await howToPlay(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
 
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -1110,7 +1199,10 @@ async function run() {
   ]) {
     await mobile.setViewportSize({ width: w, height: h });
     await mobile.clock.runFor(100);
-    check(await storesFit(mobile), `story ${w}x${h}: every canvas store fits its box after the turn`);
+    check(
+      await storesFit(mobile),
+      `story ${w}x${h}: every canvas store fits its box after the turn`,
+    );
     size = await mobile.evaluate(sizes);
     check(
       size.dom >= 14 && size.canvas >= 14,
