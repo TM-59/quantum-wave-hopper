@@ -1596,3 +1596,29 @@ body[data-mode="story"] #chart-key {
   min-height: 44px;
   font-size: 14px;
 }
+/* C2 (#77): the night's readouts carry the same icons as the corner meter (battery, clock, band) plus a failure ring,
+   a shot dot and a stack for the pooled count, so each number is found by its shape before its name. */
+/* .story-data span sets display: block; the label row needs flex so the icon keeps its 14px box. */
+.story-data .sd-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.meter-icon.fail {
+  border: 2px solid #e69f00;
+}
+.meter-icon.shot {
+  width: 10px;
+  height: 10px;
+  margin: 2px;
+  background: #56b4e9;
+}
+.meter-icon.pool {
+  border-radius: 2px;
+  background: repeating-linear-gradient(180deg, #56b4e9 0 3px, transparent 3px 5px);
+}
+/* C1 (#76): the colour mark and the name of a readout share one line (.telemetry span is a block). */
+.telemetry span span {
+  display: inline;
+  margin: 0;
+}

@@ -79,6 +79,38 @@ async function storesFit(page) {
   }
   return fit();
 }
+/** The pairs of the reading panel's blocks (lines, note, answers, cards) whose boxes overlap (#78). */
+function panelOverlaps() {
+  const blocks = [
+    ...document.querySelectorAll(
+      '#story-text > *, #story-options button, #story-title, #story-night',
+    ),
+  ].filter((el) => el.getBoundingClientRect().height > 0);
+  const cards = [...document.querySelectorAll('.coach:not([hidden]), #banner:not([hidden])')];
+  const hit = (/** @type {DOMRect} */ a, /** @type {DOMRect} */ b) =>
+    a.left < b.right - 0.5 &&
+    b.left < a.right - 0.5 &&
+    a.top < b.bottom - 0.5 &&
+    b.top < a.bottom - 0.5;
+  const name = (/** @type {Element} */ el) =>
+    el.id || el.tagName + (el.textContent ?? '').slice(0, 12);
+  /** @type {string[]} */
+  const out = [];
+  blocks.forEach((a, i) => {
+    for (const b of blocks.slice(i + 1))
+      if (
+        !a.contains(b) &&
+        !b.contains(a) &&
+        hit(a.getBoundingClientRect(), b.getBoundingClientRect())
+      )
+        out.push(`${name(a)}×${name(b)}`);
+  });
+  for (const card of cards)
+    for (const b of document.querySelectorAll('#story-options button'))
+      if (hit(card.getBoundingClientRect(), b.getBoundingClientRect()))
+        out.push(`${card.id}×${name(b)}`);
+  return out;
+}
 /** @param {Page} page @param {string} url */
 async function ready(page, url) {
   await page.goto(url);
@@ -1006,6 +1038,39 @@ async function run() {
     )) === 'en|en|A TUNNELLING OBSERVATORY',
     'switching back restores English and drops the fallback marks',
   );
+  // #76 C1: the single barrier speaks Japanese too (status, mode, readouts, controls, axes, the Hop note).
+  await page.goto(`${origin}/?lang=ja`);
+  await page.waitForFunction(() => window.qwView?.snapshot?.artReady);
+  const barrier = await page.evaluate(() => {
+    const text = (/** @type {string} */ sel) =>
+      document.querySelector(sel)?.textContent?.trim() ?? '';
+    return {
+      status: text('#status'),
+      mode: text('#mode-name'),
+      launch: text('#launch-label'),
+      tr: text('.telemetry span[data-i18n="tm-tr"]'),
+      height: text('label[for="height"] span'),
+      note: text('.scene-label small'),
+      english: [
+        ...document.querySelectorAll(
+          '.intro, .layout:first-of-type, .analysis:first-of-type, .field-notes, footer',
+        ),
+      ]
+        .flatMap((el) => [...el.querySelectorAll('[lang="en"]')])
+        .map((el) => el.id || el.className || el.tagName),
+    };
+  });
+  check(
+    barrier.status === '送り出す準備ができた' &&
+      barrier.mode === '手動の障壁' &&
+      barrier.launch === '波束を送る' &&
+      barrier.tr === '通過(実測)' &&
+      barrier.height === '障壁の高さ V' &&
+      /Hop は飾り/.test(barrier.note) &&
+      barrier.english.length === 0,
+    `the single barrier in Japanese (${JSON.stringify(barrier)})`,
+  );
+  await capture(page, 'observatory-ja');
 
   await walkThrough(async () => {
     const pg = await context.newPage();
@@ -1217,6 +1282,29 @@ async function run() {
       check(rect && rect.width >= 44 && rect.height >= 44, `story ${w}x${h} buttons 44px`);
     }
   }
+  // #78 C3: in both languages and both orientations, the speakers' lines, the note and the answers of the
+  // reading panel do not overlap each other, and no card covers the answers.
+  for (const lang of ['en', 'ja']) {
+    await mobile.setViewportSize({ width: 390, height: 844 });
+    await mobile.goto(`${origin}/?seed=7&lang=${lang}`);
+    await mobile.waitForFunction(() => window.qwView?.snapshot?.artReady);
+    await mobile.locator('#story').tap();
+    for (const [w, h] of [
+      [390, 844],
+      [844, 390],
+    ]) {
+      await mobile.setViewportSize({ width: w, height: h });
+      await mobile.clock.runFor(300);
+      const clash = await mobile.evaluate(panelOverlaps);
+      check(
+        clash.length === 0,
+        `story ${lang} ${w}x${h}: the reading panel has no overlap (${clash.join(', ')})`,
+      );
+    }
+  }
+  await mobile.goto(`${origin}/?seed=7`);
+  await mobile.waitForFunction(() => window.qwView?.snapshot?.artReady);
+  await mobile.locator('#story').tap();
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.locator('#story-options button').first().tap();
   await mobile.locator('#launch').tap();

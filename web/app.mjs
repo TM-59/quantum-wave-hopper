@@ -2,7 +2,7 @@ import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { startHowTo } from './howto.mjs';
 import { drawMeter } from './hud.mjs';
-import { fallback, getLang, obs, setLang } from './i18n.mjs';
+import { getLang, obs, setLang } from './i18n.mjs';
 import { startLabCoaches } from './labcoach.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import createWave from './physics.mjs';
@@ -68,12 +68,6 @@ const STEPS_PER_TICK = 8,
   VIEW = [-150, 150],
   DENSITY_MAX = 0.05,
   V_MAX = 1.5;
-const modeNames = ['MANUAL BARRIER', 'STANDARD BARRIER', 'EXACTLY HALF'];
-const notes = [
-  'Your barrier, your packet. Launch it and read the split on the right of the barrier.',
-  "Height 0.6 sits above the packet's mean energy of about 0.50. Classically nothing passes; the computed share is about 35 %. Controls are locked during the experiment.",
-  'The height is found by bisection on the exact barrier formula so that theory gives 50 %. The solver is not told the answer. Controls are locked during the experiment.',
-];
 /** @type {import('./physics.mjs').WaveEngine} */
 let engine;
 /** @type {QwState} */
@@ -615,7 +609,7 @@ function drawScene() {
     ctx.fillText(String(x), X(x), base + axis + 5);
   }
   ctx.textAlign = 'right';
-  ctx.fillText('position x (ħ = m = 1)', w - right, base + 2 * axis + 10);
+  ctx.fillText(obs('ax-x'), w - right, base + 2 * axis + 10);
   ctx.textAlign = 'left';
   ctx.fillText('|ψ|²', 8, top - axis - 2);
   ctx.fillText(DENSITY_MAX.toFixed(2), 8, top + 4);
@@ -744,9 +738,9 @@ function drawPlot() {
   ctx.textAlign = 'center';
   for (let t = 0; t <= tMax; t += 30) ctx.fillText(String(t), X(t), h - bottom + small + 4);
   ctx.textAlign = 'left';
-  ctx.fillText('P [%]', 4, top - 7);
+  ctx.fillText(obs('ax-p'), 4, top - 7);
   ctx.textAlign = 'right';
-  ctx.fillText('time t [ħ/E units]', w - right, h - 2);
+  ctx.fillText(obs('ax-t'), w - right, h - 2);
   ctx.strokeStyle = '#f0e4c8';
   ctx.setLineDash([6, 5]);
   ctx.beginPath();
@@ -824,16 +818,15 @@ function render() {
     $('banner').hidden = true;
     $query('.scene-label').hidden = false;
     $('meter').hidden = true;
-    $('launch-label').textContent = 'Launch the packet';
+    $('launch-label').textContent = obs('launch');
     $('launch').removeAttribute('aria-label');
     $button('launch').disabled = !engine;
   }
   applyLang();
-  $('mode-name').textContent = story ? t$('mode') : modeNames[state.mode];
-  $('chart-title').textContent = story ? t$('chart') : 'How much has tunnelled';
-  $('plot-note').textContent = story
-    ? t$('chartNote')
-    : "Time in units of ħ/E · the dashed line is the exact barrier formula averaged over the packet's momenta";
+  // C1 (#76): the barrier's words come from the C0 dictionary (i18n.mjs); the story keeps its own in story.mjs.
+  $('mode-name').textContent = story ? t$('mode') : obs(`mode-${state.mode}`);
+  $('chart-title').textContent = story ? t$('chart') : obs('chart');
+  $('plot-note').textContent = story ? t$('chartNote') : obs('plot-note');
   $('clock').textContent = `t = ${state.time.toFixed(1)}`;
   $('tr').textContent = (state.pRight * 100).toFixed(1);
   $('re').textContent = (state.pLeft * 100).toFixed(1);
@@ -842,28 +835,18 @@ function render() {
   let label;
   if (story) label = storyStatus();
   else if (state.done)
-    label = goalReached()
-      ? `Split complete · ${(state.pRight * 100).toFixed(1)} % through — that is half`
-      : `Split complete · ${(state.pRight * 100).toFixed(1)} % through`;
-  else if (paused) label = state.time ? 'Paused' : 'Ready to launch';
-  else if (state.meanX < state.left - 25 && state.pRight < 0.005)
-    label = 'The packet is on its way';
-  else label = 'Meeting the barrier';
+    label = obs(goalReached() ? 'st-half' : 'st-done').replace(
+      '{p}',
+      (state.pRight * 100).toFixed(1),
+    );
+  else if (paused) label = obs(state.time ? 'st-paused' : 'st-ready');
+  else if (state.meanX < state.left - 25 && state.pRight < 0.005) label = obs('st-way');
+  else label = obs('st-meet');
   $('status').textContent = label;
   $('goal').hidden = !goalReached();
-  $('pause').textContent = paused ? 'Resume' : 'Pause';
+  $('pause').textContent = obs(paused ? 'resume' : 'pause');
   $button('pause').disabled = Boolean(!engine || story || state.done || (!state.time && paused));
-  $('experiment-note').textContent = notes[story ? 0 : state.mode];
-  // The barrier's own words stay English until their child Issue translates them (C0 #67 marks them lang="en").
-  for (const id of [
-    'mode-name',
-    'chart-title',
-    'plot-note',
-    'status',
-    'launch-label',
-    'experiment-note',
-  ])
-    fallback($(id), !story);
+  $('experiment-note').textContent = obs(`note-${story ? 0 : state.mode}`);
   if (story) {
     $('tr').textContent = $('re').textContent = $('th').textContent = '—';
   }
