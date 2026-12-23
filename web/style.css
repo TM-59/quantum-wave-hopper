@@ -1253,7 +1253,7 @@ body[data-mode="story"] #chart-key {
   }
 }
 /* A1 (#68): a seal of The Far Side covers the wave view; a failed check frames it in amber, a pause in blue. */
-#reach {
+.reach {
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -1265,15 +1265,15 @@ body[data-mode="story"] #chart-key {
   overflow: hidden;
   text-align: center;
 }
-#reach[data-kind="ok"] {
+.reach[data-kind="ok"] {
   background: radial-gradient(circle at 50% 45%, #fff6c8d0, #7fe0a855 38%, #0a0d2000 72%);
 }
-#reach[data-kind="fail"] {
+.reach[data-kind="fail"] {
   box-shadow:
     inset 0 0 0 6px #e0915a,
     inset 0 0 60px #e0915a88;
 }
-#reach-big {
+.reach-big {
   position: relative;
   font:
     800 clamp(34px, 7vw, 76px) / 1.05 system-ui,
@@ -1285,14 +1285,14 @@ body[data-mode="story"] #chart-key {
     0 4px 0 #1c5a3a,
     0 0 28px #ffe27a;
 }
-#reach[data-kind="fail"] #reach-big,
-#reach[data-kind="wait"] #reach-big {
+.reach[data-kind="fail"] .reach-big,
+.reach[data-kind="wait"] .reach-big {
   font-size: clamp(24px, 4.4vw, 44px);
   color: #ffd9bd;
   -webkit-text-stroke: 1px #5a2c14;
   text-shadow: 0 2px 0 #5a2c14;
 }
-#reach-sub {
+.reach-sub {
   position: relative;
   font:
     700 clamp(15px, 2.2vw, 22px) / 1.3 system-ui,
@@ -1302,7 +1302,7 @@ body[data-mode="story"] #chart-key {
   padding: 6px 14px;
   border-radius: 999px;
 }
-#reach-rain {
+.reach-rain {
   position: absolute;
   inset: 0;
 }
@@ -1324,17 +1324,17 @@ body[data-mode="story"] #chart-key {
 .reach-piece[data-hue="3"] {
   background: #ff8fb8;
 }
-#reach.run[data-kind="ok"] {
+.reach.run[data-kind="ok"] {
   animation: reach-flash 1.8s ease-out both;
 }
-#reach.run[data-kind="fail"],
-#reach.run[data-kind="wait"] {
+.reach.run[data-kind="fail"],
+.reach.run[data-kind="wait"] {
   animation: reach-fade 1.4s ease-out both;
 }
-#reach.run[data-kind="ok"] #reach-big {
+.reach.run[data-kind="ok"] .reach-big {
   animation: reach-pop 1.8s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
-#reach.run .reach-piece {
+.reach.run .reach-piece {
   animation: reach-fall 1.3s ease-in both;
 }
 @keyframes reach-flash {
@@ -1529,7 +1529,7 @@ body[data-mode="story"] #chart-key {
   color: #d8def0;
 }
 /* The id and class rules above set display; keep [hidden] winning for the success layer, the meter, the share mark and the card. */
-#reach[hidden],
+.reach[hidden],
 #meter[hidden],
 #meter-share[hidden],
 .coach[hidden] {
@@ -1626,4 +1626,23 @@ body[data-mode="story"] #chart-key {
 .telemetry small span {
   display: inline;
   margin: 0;
+}
+/* A4 (#93): while a run of the barrier, two barriers or two slits is going, the view is framed in blue
+   (the run in progress); the frame pulses unless motion is reduced. */
+.scene[data-running="true"],
+.rs-views[data-running="true"],
+.sl-views[data-running="true"] {
+  box-shadow: inset 0 0 0 4px #6cc4ffb0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-running="true"],
+  .rs-views[data-running="true"],
+  .sl-views[data-running="true"] {
+    animation: run-frame 1.6s ease-in-out infinite;
+  }
+}
+@keyframes run-frame {
+  50% {
+    box-shadow: inset 0 0 0 4px #6cc4ff40;
+  }
 }
