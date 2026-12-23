@@ -70,15 +70,15 @@ export const LESSONS = {
   slits: [
     {
       en: 'Set the slits: move Slit separation d (or λ, a). Lengths are in units where ħ = m = 1.',
-      ja: 'スリットを決める。「Slit separation d」(または λ・a)を動かす。長さは ħ = m = 1 の単位。',
+      ja: 'スリットを決める。「スリットの間隔 d」(または λ・a)を動かす。長さは ħ = m = 1 の単位。',
     },
     {
       en: 'Send the wave. The C solver moves it in two dimensions; brightness is |ψ|², colour the phase.',
-      ja: '「Send the wave」で波を送る。C のソルバが 2 次元で進め、明るさが |ψ|²、色が位相。',
+      ja: '「波を送る」で波を送る。C のソルバが 2 次元で進め、明るさが |ψ|²、色が位相。',
     },
     {
       en: 'Hold the run and see the two waves leave the slits and overlap behind the wall.',
-      ja: '「Hold the run」で止め、2 つのスリットから出た波が壁の後ろで重なるのを見る。',
+      ja: '「止める」で止め、2 つのスリットから出た波が壁の後ろで重なるのを見る。',
     },
     {
       en: 'Continue to the end. The screen is computed from the wave (blue) next to Fraunhofer: bright stripes every λL/d.',
