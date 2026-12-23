@@ -94,6 +94,7 @@ export function createCoach(id) {
    */
   function tick(lang, now, again) {
     marked?.classList.remove('coach-target');
+    if (marked instanceof HTMLElement) delete marked.dataset.coachBy;
     marked = null;
     const box = el(id);
     if (shownAt === -Infinity || now < shownAt) shownAt = now;
@@ -122,6 +123,8 @@ export function createCoach(id) {
     if (step) {
       marked = document.querySelector(step.target);
       marked?.classList.add('coach-target');
+      // Which card lit it: the two-barrier and two-slit cards (#74) light their own controls at the same time.
+      if (marked instanceof HTMLElement) marked.dataset.coachBy = id;
     }
   }
 
