@@ -1083,8 +1083,10 @@ async function run() {
       slMode: text('#sl-mode'),
       slSend: text('#sl-send span'),
       slNote: text('#sl-note'),
-      english: [...document.querySelectorAll('body [lang="en"]')].map((el) => el.id || el.tagName),
-      drawn: window.__tmGate.texts().map((row) => row.text),
+      // #lang names the other language in that language ("English"), so it alone keeps lang="en".
+      english: [...document.querySelectorAll('body [lang="en"]:not(#lang)')].map(
+        (el) => el.id || el.tagName,
+      ),
     };
   });
   check(
