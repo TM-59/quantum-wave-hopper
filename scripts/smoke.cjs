@@ -1006,6 +1006,39 @@ async function run() {
     )) === 'en|en|A TUNNELLING OBSERVATORY',
     'switching back restores English and drops the fallback marks',
   );
+  // #76 C1: the single barrier speaks Japanese too (status, mode, readouts, controls, axes, the Hop note).
+  await page.goto(`${origin}/?lang=ja`);
+  await page.waitForFunction(() => window.qwView?.snapshot?.artReady);
+  const barrier = await page.evaluate(() => {
+    const text = (/** @type {string} */ sel) =>
+      document.querySelector(sel)?.textContent?.trim() ?? '';
+    return {
+      status: text('#status'),
+      mode: text('#mode-name'),
+      launch: text('#launch-label'),
+      tr: text('.telemetry span[data-i18n="tm-tr"]'),
+      height: text('label[for="height"] span'),
+      note: text('.scene-label small'),
+      english: [
+        ...document.querySelectorAll(
+          '.intro, .layout:first-of-type, .analysis:first-of-type, .field-notes, footer',
+        ),
+      ]
+        .flatMap((el) => [...el.querySelectorAll('[lang="en"]')])
+        .map((el) => el.id || el.className || el.tagName),
+    };
+  });
+  check(
+    barrier.status === '送り出す準備ができた' &&
+      barrier.mode === '手動の障壁' &&
+      barrier.launch === '波束を送る' &&
+      barrier.tr === '通過(実測)' &&
+      barrier.height === '障壁の高さ V' &&
+      /Hop は飾り/.test(barrier.note) &&
+      barrier.english.length === 0,
+    `the single barrier in Japanese (${JSON.stringify(barrier)})`,
+  );
+  await capture(page, 'observatory-ja');
 
   await walkThrough(async () => {
     const pg = await context.newPage();
