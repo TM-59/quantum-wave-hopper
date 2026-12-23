@@ -1617,3 +1617,8 @@ body[data-mode="story"] #chart-key {
   border-radius: 2px;
   background: repeating-linear-gradient(180deg, #56b4e9 0 3px, transparent 3px 5px);
 }
+/* C1 (#76): the colour mark and the name of a readout share one line (.telemetry span is a block). */
+.telemetry span span {
+  display: inline;
+  margin: 0;
+}
