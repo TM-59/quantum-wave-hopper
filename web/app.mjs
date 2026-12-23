@@ -818,11 +818,12 @@ function render() {
     $('banner').hidden = true;
     $query('.scene-label').hidden = false;
     $('meter').hidden = true;
-    $('launch-label').textContent = obs('launch');
     $('launch').removeAttribute('aria-label');
     $button('launch').disabled = !engine;
   }
   applyLang();
+  // After applyLang: it switches the dictionary, so the first paint of a ?lang=ja page is Japanese too (#91).
+  if (!story) $('launch-label').textContent = obs('launch');
   // C1 (#76): the barrier's words come from the C0 dictionary (i18n.mjs); the story keeps its own in story.mjs.
   $('mode-name').textContent = story ? t$('mode') : obs(`mode-${state.mode}`);
   $('chart-title').textContent = story ? t$('chart') : obs('chart');
