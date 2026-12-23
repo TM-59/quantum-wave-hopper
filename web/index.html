@@ -16,20 +16,20 @@
 </header>
 <main>
   <section class="intro">
-    <div><p class="eyebrow" data-i18n="barrier">01 / THE BARRIER</p><h1 data-i18n-fallback>Send a wave.<br><em>Let half of it through.</em></h1></div>
+    <div><p class="eyebrow" data-i18n="barrier">01 / THE BARRIER</p><h1><span data-i18n="h1a">Send a wave.</span><br><em data-i18n="h1b">Let half of it through.</em></h1></div>
     <div class="guide">
       <img id="guide-portrait" src="art/hopper-sprite.png" alt="Hop, the observatory's small robot guide" width="96" height="96">
-      <div><p data-i18n-fallback><strong>Hop</strong> keeps the observatory. A wave packet cannot be split by hand — only by the barrier you build. Tune its place and height, then launch.</p>
+      <div><p><strong>Hop</strong> <span data-i18n="hop">keeps the observatory. A wave packet cannot be split by hand — only by the barrier you build. Tune its place and height, then launch.</span></p>
         <button type="button" id="howto-open" class="howto-open"><span aria-hidden="true">?</span> <span data-i18n="howto">How to play</span></button></div>
     </div>
   </section>
   <div class="layout">
     <section class="panel" aria-label="Wave observation">
-      <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL BARRIER</span></span><span id="clock" data-i18n-fallback>t = 0.0</span></div>
+      <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL BARRIER</span></span><span id="clock">t = 0.0</span></div>
       <div class="scene">
         <canvas id="scene" width="1080" height="470" role="img" aria-label="Probability density of the wave packet against position, with the barrier drawn as a band."></canvas>
-        <div class="scene-label"><span id="status" role="status">Loading the wave solver…</span><small data-i18n-fallback>Painted backdrop is decoration · curves are the computed density</small></div>
-        <div id="goal" hidden data-i18n-fallback>Half through — within ±2 %</div>
+        <div class="scene-label"><span id="status" role="status">Loading the wave solver…</span><small data-i18n="backdrop">Painted backdrop and Hop are decoration · curves are the computed density</small></div>
+        <div id="goal" hidden data-i18n="goal">Half through — within ±2 %</div>
         <div id="banner" role="status" hidden></div>
         <div id="reach" hidden aria-hidden="true"><div id="reach-rain"></div><b id="reach-big"></b><span id="reach-sub"></span></div>
         <div id="meter" hidden aria-hidden="true">
@@ -40,18 +40,18 @@
         <div id="coach" class="coach" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="coach-text" class="coach-text"></p><span id="coach-count" class="coach-count"></span><button id="coach-skip" class="coach-skip" type="button">Skip</button></div>
         <section id="story-scene" aria-live="polite" hidden><p class="eyebrow" id="story-night"></p><h2 id="story-title">The Far Side</h2><div id="story-text"></div><div id="story-options"></div></section>
       </div>
-      <section data-i18n-fallback class="legend" aria-label="Legend">
-        <span><i class="key reflected"></i> reflected |ψ|² (x &lt; barrier)</span>
-        <span><i class="key transmitted"></i> transmitted |ψ|² (x &gt; barrier)</span>
+      <section class="legend" aria-label="Legend">
+        <span><i class="key reflected"></i> <span data-i18n="key-reflected">reflected |ψ|² (x &lt; barrier)</span></span>
+        <span><i class="key transmitted"></i> <span data-i18n="key-transmitted">transmitted |ψ|² (x &gt; barrier)</span></span>
         <span><i class="key real"></i> Re ψ</span>
-        <span><i class="key barrier"></i> barrier V (right axis)</span>
-        <span><i class="key energy"></i> mean energy ⟨E⟩</span>
+        <span><i class="key barrier"></i> <span data-i18n="key-barrier">barrier V (right axis)</span></span>
+        <span><i class="key energy"></i> <span data-i18n="key-energy">mean energy ⟨E⟩</span></span>
       </section>
-      <section class="telemetry" aria-label="Measured probabilities" data-i18n-fallback>
-        <div><span>TRANSMITTED</span><strong id="tr">—</strong><small>%</small></div>
-        <div><span>REFLECTED</span><strong id="re">—</strong><small>%</small></div>
-        <div><span>THEORY T</span><strong id="th">—</strong><small>%</small></div>
-        <div><span>NORM ∫|ψ|²</span><strong id="norm">—</strong><small>1</small></div>
+      <section class="telemetry" aria-label="Measured probabilities">
+        <div><span><i class="key transmitted"></i> <span data-i18n="tm-tr">TRANSMITTED</span></span><strong id="tr">—</strong><small>%</small></div>
+        <div><span><i class="key reflected"></i> <span data-i18n="tm-re">REFLECTED</span></span><strong id="re">—</strong><small>%</small></div>
+        <div><span><i class="dash-key"></i> <span data-i18n="tm-th">THEORY T</span></span><strong id="th">—</strong><small>%</small></div>
+        <div><span data-i18n="tm-norm">NORM ∫|ψ|²</span><strong id="norm">—</strong><small>1</small></div>
       </section>
       <section id="story-data" class="story-data" aria-label="The night's readouts" hidden>
         <div><span id="l-battery">BATTERY</span><strong id="s-power">—</strong><small id="u-power">shots</small><i class="bar"><b id="power-bar"></b></i></div>
@@ -64,21 +64,21 @@
       </section>
     </section>
     <aside class="control-panel" aria-label="Barrier controls">
-      <p class="eyebrow" data-i18n-fallback>YOUR BARRIER</p><h2 data-i18n-fallback>Place it.<br>Raise it.</h2>
-      <label for="height">Barrier height V <output id="height-value" for="height">0.60</output></label>
+      <p class="eyebrow" data-i18n="your-barrier">YOUR BARRIER</p><h2><span data-i18n="place">Place it.</span><br><span data-i18n="raise">Raise it.</span></h2>
+      <label for="height"><span data-i18n="height">Barrier height V</span> <output id="height-value" for="height">0.60</output></label>
       <input id="height" type="range" min="0" max="1.5" step="0.05" value="0.6">
-      <div class="range-ends"><span>0</span><span>packet ⟨E⟩ ≈ 0.50</span><span>1.5</span></div>
+      <div class="range-ends"><span>0</span><span data-i18n="packet-e">packet ⟨E⟩ ≈ 0.50</span><span>1.5</span></div>
       <div class="adjust"><button type="button" data-height="-0.05" aria-label="Lower the barrier">− <kbd>S</kbd></button><button type="button" data-height="0.05" aria-label="Raise the barrier">+ <kbd>W</kbd></button></div>
-      <label for="left">Barrier position x <output id="left-value" for="left">0</output></label>
+      <label for="left"><span data-i18n="position">Barrier position x</span> <output id="left-value" for="left">0</output></label>
       <input id="left" type="range" min="-40" max="60" step="2" value="0">
       <div class="range-ends"><span>−40</span><span><kbd>A</kbd> / <kbd>D</kbd></span><span>60</span></div>
-      <p class="control-note" data-i18n-fallback>Width is fixed at 2. Units: ħ = m = 1. Moving the barrier after the packet has passed changes nothing that already happened.</p>
+      <p class="control-note" data-i18n="control-note">Width is fixed at 2. Units: ħ = m = 1. Moving the barrier after the packet has passed changes nothing that already happened.</p>
       <button type="button" id="launch" class="primary" disabled><span id="launch-label">Launch the packet</span> <span aria-hidden="true">→</span></button>
       <button type="button" id="seal" class="primary seal" hidden><span id="seal-label">Seal this setting</span> <kbd>E</kbd></button>
-      <div class="secondary-actions" data-i18n-fallback><button type="button" id="pause" disabled>Pause</button><span><kbd>Space</kbd> launch · <kbd>P</kbd> pause</span></div>
-      <div class="experiment"><p class="eyebrow" data-i18n-fallback>OR WATCH AN EXPERIMENT</p>
-        <button type="button" id="standard" disabled data-i18n-fallback>Standard barrier V = 0.6 <span aria-hidden="true">→</span></button>
-        <button type="button" id="half" disabled data-i18n-fallback>Exactly half (theory) <span aria-hidden="true">→</span></button>
+      <div class="secondary-actions"><button type="button" id="pause" disabled>Pause</button><span><kbd>Space</kbd> <span data-i18n="k-launch">launch</span> · <kbd>P</kbd> <span data-i18n="k-pause">pause</span></span></div>
+      <div class="experiment"><p class="eyebrow" data-i18n="watch">OR WATCH AN EXPERIMENT</p>
+        <button type="button" id="standard" disabled><span data-i18n="standard">Standard barrier V = 0.6</span> <span aria-hidden="true">→</span></button>
+        <button type="button" id="half" disabled><span data-i18n="half">Exactly half (theory)</span> <span aria-hidden="true">→</span></button>
         <p class="eyebrow" id="story-eyebrow">OR PLAY THE STORY</p>
         <button type="button" id="story" disabled><span id="story-label">Play The Far Side</span> <span aria-hidden="true">→</span></button>
         <p id="story-note" class="story-note">Five nights on the ridge before the power line is cut.</p>
@@ -86,7 +86,7 @@
     </aside>
   </div>
   <section class="analysis" aria-label="Transmission over time">
-    <div class="chart-panel"><div class="chart-heading"><h2 id="chart-title">How much has tunnelled</h2><span id="chart-key" data-i18n-fallback><i class="line-key"></i> P(x &gt; barrier) · <i class="dash-key"></i> theory T</span></div>
+    <div class="chart-panel"><div class="chart-heading"><h2 id="chart-title">How much has tunnelled</h2><span id="chart-key"><i class="line-key"></i> P(x &gt; barrier) · <i class="dash-key"></i> <span data-i18n="theory-t">theory T</span></span></div>
       <canvas id="plot" width="1080" height="230" role="img" aria-label="Transmitted probability in percent against time"></canvas>
       <p id="plot-note">Time in units of ħ/E · the dashed line is the exact barrier formula averaged over the packet's momenta</p></div>
   </section>
@@ -199,8 +199,8 @@
     </div>
   </section>
   <section id="field-notes" class="field-notes"><p class="eyebrow" data-i18n="notes">FIELD NOTES</p>
-    <div data-i18n-fallback><h2>Below the top, still through.</h2><p>The packet's mean energy (0.50) is below a barrier of 0.6, yet about a third of it comes out on the far side. Raise the barrier and the transmitted share falls quickly; lower it and most of the packet passes.</p></div>
-    <div data-i18n-fallback><h3>The same solver as the terminal game</h3><p>Crank–Nicolson on 3,900 points (Δx = 0.1, Δt = 0.05), solved in C and compiled to WebAssembly. JavaScript only draws and reads inputs. The painting and Hop are illustrations: Hop rests on the highest point of the density, which is not a measured particle position.</p></div>
+    <div><h2 data-i18n="fn1-h">Below the top, still through.</h2><p data-i18n="fn1">The packet's mean energy (0.50) is below a barrier of 0.6, yet about a third of it comes out on the far side. Raise the barrier and the transmitted share falls quickly; lower it and most of the packet passes.</p></div>
+    <div><h3 data-i18n="fn2-h">The same solver as the terminal game</h3><p data-i18n="fn2">Crank–Nicolson on 3,900 points (Δx = 0.1, Δt = 0.05), solved in C and compiled to WebAssembly. JavaScript only draws and reads inputs. The painting and Hop are illustrations: Hop rests on the highest point of the density, which is not a measured particle position.</p></div>
   </section>
 </main>
 <dialog id="howto" aria-labelledby="howto-title">
@@ -208,7 +208,7 @@
   <p class="howto-lead" data-i18n="howto-lead">Each walk-through again, step by step. Practise again shows its card once more; it never runs, dials or seals anything, and nothing is saved.</p>
   <div id="howto-list"></div>
 </dialog>
-<footer data-i18n-fallback><span>QUANTUM WAVE HOPPER <span class="muted">/ C11 Schrödinger solver</span></span><span>Probability is conserved. Patience is optional.</span></footer>
+<footer><span>QUANTUM WAVE HOPPER <span class="muted" data-i18n="foot-solver">/ C11 Schrödinger solver</span></span><span data-i18n="foot">Probability is conserved. Patience is optional.</span></footer>
 <noscript>This observatory needs JavaScript and WebAssembly. The terminal version remains available from the repository.</noscript>
 <script type="module" src="app.mjs"></script>
 </body>
