@@ -1,6 +1,7 @@
 // The double-slit experiment (M3): the C adapter src/slits.c evolves the 2D wave (wave2d.c), paints the density,
 // measures the far-field screen and draws the particles by its counter; this module only reads numbers and draws.
 import { obs, obsWith, onLang } from './i18n.mjs';
+import { reach } from './reach.mjs';
 
 /** @param {string} id */
 const $ = (id) => {
@@ -89,6 +90,8 @@ export function startSlits(engine, textPx) {
   let ideal = [];
   /** @type {number[]} */
   let particles = [];
+  /** @type {{ spacing: number, visibility: number }[]} completed screens that covered the view (A4 #93) */
+  const moments = [];
   let paused = true,
     last = 0,
     accumulator = 0,
@@ -402,6 +405,7 @@ export function startSlits(engine, textPx) {
     );
     $as(HTMLButtonElement, 'sl-pause').disabled = Boolean(state.done || (!state.time && paused));
     $as(HTMLButtonElement, 'sl-fire').disabled = !state.done;
+    $('sl-views').dataset.running = String(!paused && !state.done && state.time > 0);
     drawWave();
     drawScreen();
     drawParticles();
@@ -431,6 +435,16 @@ export function startSlits(engine, textPx) {
           paused = true;
           firing = true;
           accumulator = 0;
+          // A4 (#93): with both slits open the far screen is complete and the fringes are there: cover the view.
+          // One slit or a watched slit is a comparison, not an achievement.
+          if (state.mode === 0) {
+            const values = {
+              s: state.spacingMeasured.toFixed(1),
+              v: (state.visibility * 100).toFixed(0),
+            };
+            reach('ok', obs('sl-reach'), obsWith('sl-reach-sub', values), 'sl-reach');
+            moments.push({ spacing: state.spacingMeasured, visibility: state.visibility });
+          }
         }
       }
     } else if (firing && particles.length < PARTICLES_MAX) {
@@ -469,7 +483,13 @@ export function startSlits(engine, textPx) {
     rerender: render,
     engine,
     get snapshot() {
-      return { ...state, paused, firing, particles: particles.length };
+      return {
+        ...state,
+        paused,
+        firing,
+        particles: particles.length,
+        moments: moments.map((m) => ({ ...m })),
+      };
     },
     particles: () => particles.slice(),
   };
