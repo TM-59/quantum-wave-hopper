@@ -19,7 +19,8 @@
     <div><p class="eyebrow" data-i18n="barrier">01 / THE BARRIER</p><h1 data-i18n-fallback>Send a wave.<br><em>Let half of it through.</em></h1></div>
     <div class="guide">
       <img id="guide-portrait" src="art/hopper-sprite.png" alt="Hop, the observatory's small robot guide" width="96" height="96">
-      <p data-i18n-fallback><strong>Hop</strong> keeps the observatory. A wave packet cannot be split by hand — only by the barrier you build. Tune its place and height, then launch.</p>
+      <div><p data-i18n-fallback><strong>Hop</strong> keeps the observatory. A wave packet cannot be split by hand — only by the barrier you build. Tune its place and height, then launch.</p>
+        <button type="button" id="howto-open" class="howto-open"><span aria-hidden="true">?</span> <span data-i18n="howto">How to play</span></button></div>
     </div>
   </section>
   <div class="layout">
@@ -202,6 +203,11 @@
     <div data-i18n-fallback><h3>The same solver as the terminal game</h3><p>Crank–Nicolson on 3,900 points (Δx = 0.1, Δt = 0.05), solved in C and compiled to WebAssembly. JavaScript only draws and reads inputs. The painting and Hop are illustrations: Hop rests on the highest point of the density, which is not a measured particle position.</p></div>
   </section>
 </main>
+<dialog id="howto" aria-labelledby="howto-title">
+  <div class="howto-head"><h2 id="howto-title" data-i18n="howto-title">How to play</h2><button type="button" id="howto-close" data-i18n="howto-close">Close</button></div>
+  <p class="howto-lead" data-i18n="howto-lead">Each walk-through again, step by step. Practise again shows its card once more; it never runs, dials or seals anything, and nothing is saved.</p>
+  <div id="howto-list"></div>
+</dialog>
 <footer data-i18n-fallback><span>QUANTUM WAVE HOPPER <span class="muted">/ C11 Schrödinger solver</span></span><span>Probability is conserved. Patience is optional.</span></footer>
 <noscript>This observatory needs JavaScript and WebAssembly. The terminal version remains available from the repository.</noscript>
 <script type="module" src="app.mjs"></script>

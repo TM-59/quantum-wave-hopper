@@ -15,6 +15,18 @@ export const OBS = {
     two: '02 / TWO BARRIERS',
     slits: '03 / TWO SLITS',
     notes: 'FIELD NOTES',
+    howto: 'How to play',
+    'howto-title': 'How to play',
+    'howto-close': 'Close',
+    'howto-lead':
+      'Each walk-through again, step by step. Practise again shows its card once more; it never runs, dials or seals anything, and nothing is saved.',
+    'howto-read': 'read in this tab',
+    'howto-unread': 'not read yet',
+    'howto-practise': 'Practise again',
+    'lesson-observe': '01 · The barrier',
+    'lesson-story': 'The Far Side · one night',
+    'lesson-resonance': '02 · Two barriers',
+    'lesson-slits': '03 · Two slits',
   },
   ja: {
     eyebrow: 'トンネル効果の観測所',
@@ -25,6 +37,18 @@ export const OBS = {
     two: '02 / 二重障壁',
     slits: '03 / 二重スリット',
     notes: '観測メモ',
+    howto: '遊び方',
+    'howto-title': '遊び方',
+    'howto-close': '閉じる',
+    'howto-lead':
+      '導入をもう一度、段ごとに読めます。「もう一度練習」は札をもう一度出すだけで、送る・ダイヤル・封は何もせず、何も保存しません。',
+    'howto-read': 'このタブで読んだ',
+    'howto-unread': 'まだ読んでいない',
+    'howto-practise': 'もう一度練習',
+    'lesson-observe': '01 · 障壁',
+    'lesson-story': '向こう側 · 一夜',
+    'lesson-resonance': '02 · 二重障壁',
+    'lesson-slits': '03 · 二重スリット',
   },
 };
 
