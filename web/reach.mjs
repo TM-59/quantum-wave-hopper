@@ -1,6 +1,7 @@
 // The Far Side's moments of success, drawn over the wave view (#68 A1). The C nights say when they happen
 // (src/farside.c counts a seal in `loud` and a failed check in `failures`, and raises FB_NOT_YET or a
 // blackout as a banner); this layer only shows them. Nothing here changes a draw, a seal or a check.
+// The three experiments (the barrier, two barriers, two slits) use the same layer over their own views (#93).
 // Times and coverage are listed in docs/feedback.md.
 
 const PIECES = 36;
@@ -19,13 +20,14 @@ const el = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
  * @param {'ok' | 'fail' | 'wait'} kind
  * @param {string} big
  * @param {string} sub
+ * @param {string} [id] the overlay: 'reach' over the wave view, 'rs-reach' and 'sl-reach' over the experiments
  */
-export function reach(kind, big, sub) {
-  const box = el('reach');
+export function reach(kind, big, sub, id = 'reach') {
+  const box = el(id);
   box.dataset.kind = kind;
-  el('reach-big').textContent = big;
-  el('reach-sub').textContent = sub;
-  const rain = el('reach-rain');
+  el(`${id}-big`).textContent = big;
+  el(`${id}-sub`).textContent = sub;
+  const rain = el(`${id}-rain`);
   rain.replaceChildren();
   if (kind === 'ok' && !reduced.matches)
     for (let i = 0; i < PIECES; i++) {
@@ -46,9 +48,12 @@ export function reach(kind, big, sub) {
   box.dataset.timer = String(setTimeout(() => (box.hidden = true), REACH_SECONDS[kind] * 1000));
 }
 
-/** Hides the overlay at once (a reset). */
-export function clearReach() {
-  const box = el('reach');
+/**
+ * Hides the overlay at once (a reset).
+ * @param {string} [id]
+ */
+export function clearReach(id = 'reach') {
+  const box = el(id);
   clearTimeout(Number(box.dataset.timer));
   box.hidden = true;
 }

@@ -149,6 +149,10 @@ const readStory = () =>
 const read = () =>
   /** @type {QwState} */ (Object.fromEntries(names.map((name, i) => [name, engine._qw_value(i)])));
 const goalReached = () => !story && state.done && Math.abs(state.pRight - 0.5) < 0.02;
+// A4 (#93): the half-through goal covers the view once, when it first becomes true after a launch.
+let shownGoal = false;
+/** @type {{ lab: string, p: number }[]} */
+const goalLog = [];
 
 function pull() {
   if (story) fs = readStory();
@@ -175,6 +179,7 @@ function reset(mode = 0, run = false) {
   shownLoud = shownFailures = shownBanner = 0;
   reachLog = [];
   clearReach();
+  shownGoal = false;
   shotLog = [];
   document.body.dataset.mode = story ? 'story' : 'observe';
   if (story) {
@@ -845,6 +850,15 @@ function render() {
   else label = obs('st-meet');
   $('status').textContent = label;
   $('goal').hidden = !goalReached();
+  if (goalReached() && !shownGoal) {
+    const p = (state.pRight * 100).toFixed(1);
+    reach('ok', obs('reach-half'), obs('reach-half-sub').replace('{p}', p));
+    goalLog.push({ lab: 'barrier', p: state.pRight });
+  }
+  shownGoal = Boolean(goalReached());
+  $('scene-box').dataset.running = String(
+    Boolean(engine && !story && !paused && !state.done && state.time > 0),
+  );
   $('pause').textContent = obs(paused ? 'resume' : 'pause');
   $button('pause').disabled = Boolean(!engine || story || state.done || (!state.time && paused));
   $('experiment-note').textContent = obs(`note-${story ? 0 : state.mode}`);
@@ -917,6 +931,7 @@ function view() {
       heavyLog: heavyLog.map((row) => ({ ...row })),
       reachLog: reachLog.map((row) => ({ ...row })),
       reachShown: !$('reach').hidden,
+      goalLog: goalLog.map((row) => ({ ...row })),
       shots: shotLog.length,
       lang,
     },

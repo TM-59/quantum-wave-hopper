@@ -26,12 +26,12 @@
   <div class="layout">
     <section class="panel" aria-label="Wave observation">
       <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="mode-name">MANUAL BARRIER</span></span><span id="clock">t = 0.0</span></div>
-      <div class="scene">
+      <div class="scene" id="scene-box">
         <canvas id="scene" width="1080" height="470" role="img" aria-label="Probability density of the wave packet against position, with the barrier drawn as a band."></canvas>
         <div class="scene-label"><span id="status" role="status">Loading the wave solver…</span><small data-i18n="backdrop">Painted backdrop and Hop are decoration · curves are the computed density</small></div>
         <div id="goal" hidden data-i18n="goal">Half through — within ±2 %</div>
         <div id="banner" role="status" hidden></div>
-        <div id="reach" hidden aria-hidden="true"><div id="reach-rain"></div><b id="reach-big"></b><span id="reach-sub"></span></div>
+        <div id="reach" class="reach" hidden aria-hidden="true"><div id="reach-rain" class="reach-rain"></div><b id="reach-big" class="reach-big"></b><span id="reach-sub" class="reach-sub"></span></div>
         <div id="meter" hidden aria-hidden="true">
           <div id="meter-nights"><i class="meter-pip"></i><i class="meter-pip"></i><i class="meter-pip"></i><i class="meter-pip"></i><i class="meter-pip"></i></div>
           <div class="meter-row"><span class="meter-icon battery"></span><span class="meter-track"><i id="meter-power" class="meter-fill power"></i></span><span class="meter-icon clock"></span><strong id="meter-hours">0.00</strong><small id="meter-h">h</small></div>
@@ -96,9 +96,10 @@
     <div class="layout">
       <section class="panel" aria-label="Two-barrier observation">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="rs-mode">PACKET AT ONE ENERGY</span></span><span id="rs-clock">t = 0.0</span></div>
-        <div class="rs-views">
+        <div class="rs-views" id="rs-views">
           <canvas id="rs-scene" role="img" aria-label="Probability density of the packet against position from -200 to 200, with the two barriers."></canvas>
           <canvas id="rs-zoom" role="img" aria-label="Close-up of the two barriers: the density between them, the packet energy and the two resonance energies."></canvas>
+          <div id="rs-reach" class="reach" hidden aria-hidden="true"><div id="rs-reach-rain" class="reach-rain"></div><b id="rs-reach-big" class="reach-big"></b><span id="rs-reach-sub" class="reach-sub"></span></div>
           <div id="rs-coach" class="coach coach-lab" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="rs-coach-text" class="coach-text"></p><span id="rs-coach-count" class="coach-count"></span><button id="rs-coach-skip" class="coach-skip" type="button">Skip</button></div>
         </div>
         <section class="legend" aria-label="Legend of the two-barrier experiment">
@@ -145,9 +146,10 @@
     <div class="layout">
       <section class="panel" aria-label="Double-slit observation">
         <div class="view-heading"><span><i class="live-dot" aria-hidden="true"></i> <span id="sl-mode">BOTH SLITS OPEN</span></span><span id="sl-clock">t = 0.0</span></div>
-        <div class="sl-views">
+        <div class="sl-views" id="sl-views">
           <canvas id="sl-wave" role="img" aria-label="The wave in two dimensions: brightness is the probability density, colour the phase; the wall with two slits is drawn in beige."></canvas>
           <canvas id="sl-screen" role="img" aria-label="Intensity on a screen 100 away, measured from the wave, with the Fraunhofer prediction."></canvas>
+          <div id="sl-reach" class="reach" hidden aria-hidden="true"><div id="sl-reach-rain" class="reach-rain"></div><b id="sl-reach-big" class="reach-big"></b><span id="sl-reach-sub" class="reach-sub"></span></div>
           <div id="sl-coach" class="coach coach-lab" hidden role="status"><span class="coach-finger" aria-hidden="true">☝</span><p id="sl-coach-text" class="coach-text"></p><span id="sl-coach-count" class="coach-count"></span><button id="sl-coach-skip" class="coach-skip" type="button">Skip</button></div>
         </div>
         <section class="legend" aria-label="Legend of the double-slit experiment">
