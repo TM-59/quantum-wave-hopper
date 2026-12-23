@@ -57,6 +57,28 @@ const storySnapshot = async (page) => {
 /** @param {Page} page @param {string} name */
 const capture = (page, name) =>
   page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+/**
+ * After a viewport turn, waits (at most 3 s of real time) until every canvas's backing store matches dpr x its
+ * box again. The resize observers run on the browser's own frames, which the page clock does not drive, so a
+ * measurement taken before them reads the store of the old orientation (5.98 px for 14 px text).
+ * @param {Page} page
+ */
+async function storesFit(page) {
+  const fit = () =>
+    page.evaluate(() => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      return [...document.querySelectorAll('canvas')].every((c) => {
+        const box = c.getBoundingClientRect();
+        return !box.height || Math.abs(c.height - Math.floor(box.height * dpr)) <= 1;
+      });
+    });
+  for (let spent = 0; spent < 3000; spent += 100) {
+    if (await fit()) return true;
+    await page.clock.runFor(16);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return fit();
+}
 /** @param {Page} page @param {string} url */
 async function ready(page, url) {
   await page.goto(url);
@@ -1088,6 +1110,7 @@ async function run() {
   ]) {
     await mobile.setViewportSize({ width: w, height: h });
     await mobile.clock.runFor(100);
+    check(await storesFit(mobile), `story ${w}x${h}: every canvas store fits its box after the turn`);
     size = await mobile.evaluate(sizes);
     check(
       size.dom >= 14 && size.canvas >= 14,
