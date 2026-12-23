@@ -57,6 +57,28 @@ const storySnapshot = async (page) => {
 /** @param {Page} page @param {string} name */
 const capture = (page, name) =>
   page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+/**
+ * After a viewport turn, waits (at most 3 s of real time) until every canvas's backing store matches dpr x its
+ * box again. The resize observers run on the browser's own frames, which the page clock does not drive, so a
+ * measurement taken before them reads the store of the old orientation (5.98 px for 14 px text).
+ * @param {Page} page
+ */
+async function storesFit(page) {
+  const fit = () =>
+    page.evaluate(() => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      return [...document.querySelectorAll('canvas')].every((c) => {
+        const box = c.getBoundingClientRect();
+        return !box.height || Math.abs(c.height - Math.floor(box.height * dpr)) <= 1;
+      });
+    });
+  for (let spent = 0; spent < 3000; spent += 100) {
+    if (await fit()) return true;
+    await page.clock.runFor(16);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return fit();
+}
 /** @param {Page} page @param {string} url */
 async function ready(page, url) {
   await page.goto(url);
@@ -293,33 +315,35 @@ async function playStory(page, choices, shots = [], tap = false) {
 }
 
 /**
- * #71–#73: the walk-through waits for real input and moves one step per input the C model reports.
+ * #71–#74: the walk-through waits for real input and moves one step per input the C model reports.
  * @param {Page} page
+ * @param {string} [id]  the card: coach (observatory and story), rs-coach (two barriers), sl-coach (two slits)
  */
-const coachState = (page) =>
-  page.evaluate(() => {
-    const box = document.getElementById('coach');
-    const target = document.querySelector('.coach-target');
+const coachState = (page, id = 'coach') =>
+  page.evaluate((card) => {
+    const box = document.getElementById(card);
+    const target = document.querySelector(`[data-coach-by="${card}"]`);
     return {
       shown: box instanceof HTMLElement && !box.hidden,
       kind: box?.dataset.kind ?? '',
-      count: box?.hidden ? '' : (document.getElementById('coach-count')?.textContent ?? ''),
-      text: document.getElementById('coach-text')?.textContent ?? '',
+      count: box?.hidden ? '' : (document.getElementById(`${card}-count`)?.textContent ?? ''),
+      text: document.getElementById(`${card}-text`)?.textContent ?? '',
       target: target ? `#${target.id}` : '',
     };
-  });
+  }, id);
 /**
  * Runs the page clock in short slices until the coach shows `count` (at most `ms`).
  * @param {Page} page
  * @param {string} count
  * @param {number} ms
+ * @param {string} [id]
  */
-async function coachUntil(page, count, ms = 4000) {
+async function coachUntil(page, count, ms = 4000, id = 'coach') {
   for (let spent = 0; spent < ms; spent += 200) {
-    if ((await coachState(page)).count === count) return true;
+    if ((await coachState(page, id)).count === count) return true;
     await page.clock.runFor(200);
   }
-  return (await coachState(page)).count === count;
+  return (await coachState(page, id)).count === count;
 }
 /**
  * @param {() => Promise<Page>} newPage  a tracked page of the main context
@@ -384,6 +408,172 @@ async function walkThrough(newPage, origin) {
   await fresh.clock.runFor(100);
   check(!(await coachState(fresh)).shown, 'Skip ends the observatory lesson');
   await fresh.close();
+}
+
+/**
+ * #74: the two-barrier and two-slit cards start when their picture comes into view and wait for your input.
+ * @param {() => Promise<Page>} newPage
+ * @param {string} origin
+ */
+async function labWalkThrough(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/`);
+  await page.clock.runFor(500);
+  check(
+    !(await coachState(page, 'rs-coach')).shown,
+    'the two-barrier card waits until its picture is seen',
+  );
+  await page.locator('#rs-scene').scrollIntoViewIfNeeded();
+  check(await coachUntil(page, '1/4', 2000, 'rs-coach'), 'the two-barrier card starts in view');
+  check((await coachState(page, 'rs-coach')).target === '#rs-energy', 'it points at the energy');
+  await page.clock.runFor(2000);
+  const rs = () => page.evaluate(() => window.rsView.snapshot);
+  check((await rs()).time === 0, 'the two-barrier card does not send a packet');
+  // Near E₁ the wave piles up between the walls, so the run is still going when you reach Hold.
+  await page.locator('#rs-energy').fill('0.165');
+  check(await coachUntil(page, '2/4', 4000, 'rs-coach'), 'your energy moves it to Send');
+  check(Math.abs((await rs()).energy - 0.165) < 1e-12, 'the energy stays where you put it');
+  await page.locator('#rs-send').click();
+  check(await coachUntil(page, '3/4', 4000, 'rs-coach'), 'sending moves it to Hold');
+  await page.locator('#rs-pause').click();
+  const held = await rs();
+  check(held.paused && !held.done, `the two-barrier run is held (t = ${held.time})`);
+  check(await coachUntil(page, '4/4', 4000, 'rs-coach'), 'holding moves it to the curve');
+  check(
+    /THROUGH|σ = 20/.test((await coachState(page, 'rs-coach')).text),
+    'the last step names the readouts',
+  );
+  await page
+    .locator('#two-barriers')
+    .screenshot({ path: 'docs/images/coach-two-barriers.jpg', type: 'jpeg', quality: 86 });
+  await page.locator('#rs-pause').click();
+  check(
+    await coachUntil(page, '', 8000, 'rs-coach'),
+    'the finished C run ends the two-barrier lesson',
+  );
+  check((await rs()).runs.length === 1, 'the lesson added no run of its own');
+  await page.locator('#sl-wave').scrollIntoViewIfNeeded();
+  check(await coachUntil(page, '1/5', 2000, 'sl-coach'), 'the two-slit card starts in view');
+  const sl = () => page.evaluate(() => window.slView.snapshot);
+  await page.locator('#sl-sep').fill('8.4');
+  check(await coachUntil(page, '2/5', 4000, 'sl-coach'), 'your slits move it to Send');
+  await page.locator('#sl-send').click();
+  check(await coachUntil(page, '3/5', 4000, 'sl-coach'), 'sending moves it to Hold');
+  await page.locator('#sl-pause').click();
+  check(await coachUntil(page, '4/5', 4000, 'sl-coach'), 'holding moves it to the screen');
+  await page
+    .locator('#two-slits')
+    .screenshot({ path: 'docs/images/coach-two-slits.jpg', type: 'jpeg', quality: 86 });
+  await page.locator('#sl-pause').click();
+  check(await coachUntil(page, '5/5', 8000, 'sl-coach'), 'the C screen moves it to the particles');
+  check(
+    /never go back|波へ戻らない/.test((await coachState(page, 'sl-coach')).text),
+    'the particle step says they stay out of the wave',
+  );
+  check(await coachUntil(page, '', 4000, 'sl-coach'), 'landed particles end the two-slit lesson');
+  const q = await sl();
+  check(q.done && Math.abs(q.sep - 8.4) < 1e-12, 'the slits stay where you put them');
+  await page.close();
+  // A new tab starts again (nothing is stored); Skip ends the two-barrier lesson.
+  const fresh = await newPage();
+  await ready(fresh, `${origin}/?lang=ja`);
+  await fresh.locator('#rs-scene').scrollIntoViewIfNeeded();
+  check(
+    await coachUntil(fresh, '1/4', 2000, 'rs-coach'),
+    'a new tab starts the two-barrier card again',
+  );
+  check(
+    /エネルギー/.test((await coachState(fresh, 'rs-coach')).text),
+    'the card speaks Japanese on a Japanese page',
+  );
+  await fresh.locator('#rs-coach-skip').click();
+  await fresh.clock.runFor(300);
+  check(!(await coachState(fresh, 'rs-coach')).shown, 'Skip ends the two-barrier lesson');
+  await fresh.close();
+}
+
+/**
+ * #75: the how-to-play page lists every walk-through, marks what this tab read, and "Practise again" only shows
+ * the card once more (no run, no change to the C values, nothing stored).
+ * @param {() => Promise<Page>} newPage
+ * @param {string} origin
+ */
+async function howToPlay(newPage, origin) {
+  const page = await newPage();
+  await ready(page, `${origin}/`);
+  await page.clock.runFor(100);
+  /** @returns {Promise<{open: boolean, lessons: {name: string, state: string, steps: number}[]}>} */
+  const howto = () =>
+    page.evaluate(() => ({
+      open: /** @type {HTMLDialogElement} */ (document.getElementById('howto')).open,
+      lessons: [...document.querySelectorAll('.howto-lesson')].map((el) => ({
+        name: /** @type {HTMLElement} */ (el).dataset.lesson ?? '',
+        state: el.querySelector('.howto-state')?.textContent ?? '',
+        steps: el.querySelectorAll('li').length,
+      })),
+    }));
+  await page.locator('#howto-open').click();
+  let h = await howto();
+  check(
+    h.open &&
+      h.lessons.map((l) => `${l.name}:${l.steps}`).join(' ') ===
+        'observe:5 story:4 resonance:4 slits:5',
+    `the how-to-play page lists every walk-through (${JSON.stringify(h.lessons)})`,
+  );
+  check(
+    h.lessons.every((l) => l.state === 'not read yet'),
+    'a new tab has read nothing',
+  );
+  await page.locator('#howto-close').click();
+  await page.locator('#coach-skip').click();
+  await page.clock.runFor(100);
+  await page.locator('#howto-open').click();
+  h = await howto();
+  check(
+    h.lessons[0].state === 'read in this tab',
+    'a skipped walk-through is marked read for this tab',
+  );
+  const before = await snapshot(page);
+  await page.locator('.howto-practise[data-lesson="observe"]').click();
+  check(!(await howto()).open, 'Practise again closes the page');
+  check(await coachUntil(page, '1/5'), 'Practise again runs the observatory card once more');
+  const after = await snapshot(page);
+  check(
+    after.time === before.time &&
+      after.height === before.height &&
+      after.left === before.left &&
+      after.mode === before.mode &&
+      after.samples === before.samples,
+    'practising changes no C value and starts no run',
+  );
+  await page.locator('#rs-scene').scrollIntoViewIfNeeded();
+  check(await coachUntil(page, '1/4', 2000, 'rs-coach'), 'the two-barrier card starts in view');
+  await page.locator('#rs-coach-skip').click();
+  await page.clock.runFor(300);
+  const runs = (await page.evaluate(() => window.rsView.snapshot)).runs.length;
+  await page.locator('#howto-open').click();
+  await page.locator('.howto-practise[data-lesson="resonance"]').click();
+  check(
+    await coachUntil(page, '1/4', 2000, 'rs-coach'),
+    'Practise again runs the two-barrier card once more',
+  );
+  check(
+    (await page.evaluate(() => window.rsView.snapshot)).runs.length === runs,
+    'practising the two barriers adds no run',
+  );
+  await page.close();
+  const ja = await newPage();
+  await ready(ja, `${origin}/?lang=ja`);
+  await ja.locator('#howto-open').click();
+  check(
+    (await ja.locator('#howto-title').textContent()) === '遊び方' &&
+      (await ja.locator('.howto-practise').first().textContent()) === 'もう一度練習',
+    'the how-to-play page speaks Japanese on a Japanese page',
+  );
+  await ja
+    .locator('#howto')
+    .screenshot({ path: 'docs/images/howto-ja.jpg', type: 'jpeg', quality: 86 });
+  await ja.close();
 }
 
 async function run() {
@@ -822,6 +1012,16 @@ async function run() {
     track(pg);
     return pg;
   }, origin);
+  await labWalkThrough(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
+  await howToPlay(async () => {
+    const pg = await context.newPage();
+    track(pg);
+    return pg;
+  }, origin);
 
   const mobileContext = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -999,6 +1199,10 @@ async function run() {
   ]) {
     await mobile.setViewportSize({ width: w, height: h });
     await mobile.clock.runFor(100);
+    check(
+      await storesFit(mobile),
+      `story ${w}x${h}: every canvas store fits its box after the turn`,
+    );
     size = await mobile.evaluate(sizes);
     check(
       size.dom >= 14 && size.canvas >= 14,

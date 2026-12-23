@@ -1,9 +1,9 @@
-// The words of the first-time walk-through (#71 B1, #72 B2, #73 B3), English and Japanese.
+// The words of the first-time walk-through (#71 B1, #72 B2, #73 B3, #74 B4), English and Japanese.
 // Which step is done is decided in app.mjs from the C values; this file only holds what each step says.
 
 /** @typedef {Record<'en' | 'ja', string>} Words */
 
-/** @type {Record<'observe' | 'story', Words[]>} */
+/** @type {Record<'observe' | 'story' | 'resonance' | 'slits', Words[]>} */
 export const LESSONS = {
   // B1 (#71): the observatory. Energies and lengths in units where ħ = m = 1; Hop is decoration, not a measurement.
   observe: [
@@ -45,6 +45,48 @@ export const LESSONS = {
     {
       en: 'When the share at this setting sits inside tonight’s band, press Seal (E).',
       ja: 'この設定の割合が今夜の幅に入ったら、「封」(E)を押す。',
+    },
+  ],
+  // B4 (#74): the two-barrier experiment. Transfer matrices and the packet run are C (src/resonance.c).
+  resonance: [
+    {
+      en: 'Choose a packet energy E (slide it, or press Resonance 1). E is in units where ħ = m = 1; the walls are V = 1.',
+      ja: '波束のエネルギー E を選ぶ(動かすか「Resonance 1」)。E は ħ = m = 1 の単位で、壁の高さは V = 1。',
+    },
+    {
+      en: 'Send a packet at E. The C solver runs it through both walls; this panel only draws the density.',
+      ja: '「Send a packet at E」で波束を送る。C のソルバが 2 枚の壁へ進め、この画面は密度を描くだけ。',
+    },
+    {
+      en: 'Hold the run and look between the walls (green): on a resonance the wave piles up there before it leaks out.',
+      ja: '「Hold the run」で止め、壁の間(緑)を見る。共鳴では波がそこに溜まってから漏れ出す。',
+    },
+    {
+      en: 'Let it finish. Your dot lands on the curve: THROUGH is measured, the dashed line is the theory for this packet (σ = 20), the solid line is one plane wave T(E).',
+      ja: '最後まで流す。あなたの点が曲線に載る。THROUGH は測った値、点線はこの波束(σ = 20)の理論、実線は 1 つの平面波の T(E)。',
+    },
+  ],
+  // B4 (#74): the two-slit experiment. The 2D wave and the counter-based particles are C (src/slits.c).
+  slits: [
+    {
+      en: 'Set the slits: move Slit separation d (or λ, a). Lengths are in units where ħ = m = 1.',
+      ja: 'スリットを決める。「Slit separation d」(または λ・a)を動かす。長さは ħ = m = 1 の単位。',
+    },
+    {
+      en: 'Send the wave. The C solver moves it in two dimensions; brightness is |ψ|², colour the phase.',
+      ja: '「Send the wave」で波を送る。C のソルバが 2 次元で進め、明るさが |ψ|²、色が位相。',
+    },
+    {
+      en: 'Hold the run and see the two waves leave the slits and overlap behind the wall.',
+      ja: '「Hold the run」で止め、2 つのスリットから出た波が壁の後ろで重なるのを見る。',
+    },
+    {
+      en: 'Continue to the end. The screen is computed from the wave (blue) next to Fraunhofer: bright stripes every λL/d.',
+      ja: '最後まで流す。画面の明るさは波から計算した値(青)で、Fraunhofer の予想と並ぶ。明るい縞は λL/d ごと。',
+    },
+    {
+      en: 'Particles land one at a time from that intensity (a counter in C with a seed). They never go back into the wave.',
+      ja: '粒子はその明るさから 1 個ずつ着く(C の seed つき計数器)。粒子は波へ戻らない。',
     },
   ],
 };
