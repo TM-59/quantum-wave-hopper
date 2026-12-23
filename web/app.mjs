@@ -2,6 +2,7 @@ import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { drawMeter } from './hud.mjs';
 import { fallback, getLang, obs, setLang } from './i18n.mjs';
+import { startLabCoaches } from './labcoach.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import createWave from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
@@ -1071,6 +1072,7 @@ try {
   window.rsView = resonance;
   slits = startSlits(engine, textPx);
   window.slView = slits;
+  startLabCoaches(resonance, slits, () => lang);
 } catch {
   $('status').textContent = 'Wave solver unavailable — reload to retry';
   $('experiment-note').textContent =

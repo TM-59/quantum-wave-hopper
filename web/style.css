@@ -1180,6 +1180,14 @@ body[data-mode="story"] #chart-key {
   box-shadow: 0 6px 24px #0008;
   color: #fffbe6;
 }
+/* B4 (#74): the cards of the two-barrier and two-slit pictures sit in their top right corner. */
+.rs-views,
+.sl-views {
+  position: relative;
+}
+.coach.coach-lab {
+  top: 12px;
+}
 .coach[data-kind="note"] {
   border-color: #6cc4ff;
 }
