@@ -57,3 +57,7 @@ C11 + libm の 1 次元時間依存シュレーディンガー方程式ソルバ
 ローカルの Stable Diffusion 1.5(stable-diffusion.cpp・CPU、API key なし)で生成した独自の原画
 (観測所の背景・案内役ロボット Hop)を許可する。ブラウザーの背景・案内役の肖像・密度の上の目印に実描画する。
 既存作品の名称・意匠、実在の人物、第三者の画像・外部音声・外部フォントは持ち込まない。原画を含め配布 10,000,000 B 以下を守る。
+
+## Branches
+
+- Work branch → pull request into `dev` (development and checks) → production only through a pull request from `dev` into `main` (merge commit). `main` is protected: pull request required, no force push, no deletion. Do not push to `main` directly.
