@@ -2,6 +2,7 @@
  * (docs/theory/figures/values.md). Run with `make theory-figs`. Each figure is produced by the
  * same solver (src/wave.c) and browser adapter (src/observer.c) the program uses; nothing here
  * changes them. */
+#include "../src/bloch.h"
 #include "../src/observer.h"
 #include "../src/oscillator.h"
 #include "../src/resonance.h"
@@ -1772,6 +1773,116 @@ static void fig_zener(void)
          "distance between the uncoupled energies, v t", "energy", n, sl, 3);
 }
 
+/* One run of a packet 6 sites wide on the tilted chain: the time of its first return to the
+ * initial state and the probability then, and its farthest mean position. */
+typedef struct {
+    double period;
+    double returned;
+    double farthest;
+    double norm;
+} BlochRun;
+
+static BlochRun bloch_run(const BlochSpec *spec, double dt)
+{
+    static BlochChain chain;
+    BlochRun out = {0.0, 0.0, 0.0, 0.0};
+    if (bloch_init(&chain, spec, (BlochPacket){6.0, 0.0}) != 0) {
+        (void)fprintf(stderr, "bloch setup failed\n");
+        exit(1);
+    }
+    double period = 2.0 * PI / spec->force, before = 0.0, last = 0.0;
+    int steps = (int)(1.2 * period / dt);
+    for (int n = 1; n <= steps; n++) {
+        (void)bloch_step(&chain, dt);
+        double now = bloch_return(&chain);
+        out.farthest = fmax(out.farthest, bloch_position(&chain));
+        out.norm = fmax(out.norm, fabs(bloch_norm(&chain) - 1.0));
+        if (n > (int)(0.8 * period / dt) && last > before && last > now && last > out.returned) {
+            out.returned = last;
+            out.period = chain.time - dt + 0.5 * dt * (before - now) / (before - 2.0 * last + now);
+        }
+        before = last;
+        last = now;
+    }
+    return out;
+}
+
+static void fig_bloch(void)
+{
+    static BlochChain chains[3];
+    const double forces[3] = {0.1, 0.2, 0.4}, dt = 0.01;
+    float *ys[3] = {ya, yb, yc};
+    static float back[MAXN];
+    int n = 0;
+    for (int m = 0; m < 3; m++) {
+        const BlochSpec spec = {400, 1.0, forces[m]};
+        (void)bloch_init(&chains[m], &spec, (BlochPacket){6.0, 0.0});
+    }
+    for (int i = 0; i <= 350; i++, n++) {
+        xs[n] = (float)chains[0].time;
+        for (int m = 0; m < 3; m++) {
+            ys[m][n] = (float)bloch_position(&chains[m]);
+        }
+        back[n] = (float)bloch_return(&chains[1]);
+        for (int m = 0; m < 3; m++) {
+            for (int k = 0; k < 20; k++) {
+                (void)bloch_step(&chains[m], dt);
+            }
+        }
+    }
+    Series sw[] = {
+        {"force 0.1", ya, "#1f77b4"}, {"force 0.2", yb, "#ff7f0e"}, {"force 0.4", yc, "#2ca02c"}};
+    plot("bloch-swing.svg", "Mean position of the packet on the tilted chain (hop 1)", "time",
+         "sites from the start", n, sw, 3);
+    Series sr[] = {{"force 0.2", back, "#1f77b4"}};
+    plot("bloch-return.svg", "Probability of being in the initial state (2 pi / F = 31.4)", "time",
+         "probability", n, sr, 1);
+
+    const double tilts[8] = {0.5, 0.4, 0.32, 0.25, 0.2, 0.16, 0.125, 0.1};
+    n = 0;
+    for (int i = 0; i < 8; i++, n++) {
+        const BlochSpec one = {400, 1.0, tilts[i]}, two = {400, 2.0, tilts[i]};
+        xs[n] = (float)(1.0 / tilts[i]);
+        ya[n] = (float)bloch_run(&one, dt).period;
+        yb[n] = (float)(2.0 * PI / tilts[i]);
+        yc[n] = (float)bloch_run(&two, dt).period;
+    }
+    Series sp[] = {{"hop 1", ya, "#1f77b4"}, {"2 pi / F", yb, "#d62728"}, {"hop 2", yc, "#2ca02c"}};
+    plot("bloch-period.svg", "Time of the first return against 1 / force", "1 / F", "period", n, sp,
+         3);
+
+    const BlochSpec weak = {400, 1.0, 0.1}, mid = {400, 1.0, 0.2}, strong = {400, 1.0, 0.4};
+    const BlochSpec wide = {400, 2.0, 0.2}, still = {400, 1.0, 0.0};
+    BlochRun r = bloch_run(&mid, dt);
+    value("bloch-period-0.1", "time of the first return, force 0.1, hop 1 (theory 2 pi / F)",
+          bloch_run(&weak, dt).period, 2.0 * PI / 0.1);
+    value("bloch-period-0.2", "the same at force 0.2", r.period, 2.0 * PI / 0.2);
+    value("bloch-period-0.4", "the same at force 0.4", bloch_run(&strong, dt).period,
+          2.0 * PI / 0.4);
+    value("bloch-period-hop2", "the same at force 0.2 with hop 2 (theory: no change)",
+          bloch_run(&wide, dt).period, 2.0 * PI / 0.2);
+    value("bloch-period-dt", "the same at force 0.2, hop 1 with the time step doubled to 0.02",
+          bloch_run(&mid, 2.0 * dt).period, 2.0 * PI / 0.2);
+    value("bloch-return",
+          "probability of being in the initial state at the first return, force 0.2 (theory 1)",
+          r.returned, 1.0);
+    value("bloch-swing",
+          "farthest mean position, force 0.2, hop 1 (theory 4 J / F exp(-1 / (8 sigma^2)))",
+          r.farthest, 4.0 / 0.2 * exp(-1.0 / 288.0));
+    value("bloch-norm",
+          "largest abs(total probability - 1) over 1.2 periods, force 0.2 (limit 1e-10)", r.norm,
+          0.0);
+    static BlochChain chain;
+    (void)bloch_init(&chain, &still, (BlochPacket){6.0, 0.5 * PI});
+    for (int k = 0; k < 2000; k++) {
+        (void)bloch_step(&chain, dt);
+    }
+    value("bloch-free",
+          "mean position after 20 time units without force, wavenumber pi / 2 (theory 2 J t exp(-1 "
+          "/ (8 sigma^2)))",
+          bloch_position(&chain), 40.0 * exp(-1.0 / 288.0));
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1817,6 +1928,7 @@ int main(int argc, char **argv)
     fig_oscillator();
     fig_well();
     fig_zener();
+    fig_bloch();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

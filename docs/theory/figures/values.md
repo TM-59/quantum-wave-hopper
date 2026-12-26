@@ -147,3 +147,12 @@ Units: hbar = m = 1. The last column is the relative error; where the theory col
 | `zener-slow` | jump probability at rate 0.2 (theory exp(-10 pi), limit 1e-6) | 9.9884968e-14 | 0 | 9.99e-14 |
 | `zener-reach-50` | abs(jump probability - formula) at rate 10 when the sweep ends 50 gaps apart, not 200 | 0.0001048944 | 0 | 1.05e-04 |
 | `zener-norm` | abs(total probability - 1) after the two sweeps of the figure (limit 1e-12) | 6.7057471e-14 | 0 | 6.71e-14 |
+| `bloch-period-0.1` | time of the first return, force 0.1, hop 1 (theory 2 pi / F) | 62.838701 | 62.831853 | 1.09e-04 |
+| `bloch-period-0.2` | the same at force 0.2 | 31.420198 | 31.415927 | 1.36e-04 |
+| `bloch-period-0.4` | the same at force 0.4 | 15.711792 | 15.707963 | 2.44e-04 |
+| `bloch-period-hop2` | the same at force 0.2 with hop 2 (theory: no change) | 31.429621 | 31.415927 | 4.36e-04 |
+| `bloch-period-dt` | the same at force 0.2, hop 1 with the time step doubled to 0.02 | 31.433001 | 31.415927 | 5.44e-04 |
+| `bloch-return` | probability of being in the initial state at the first return, force 0.2 (theory 1) | 0.99998842 | 1 | 1.16e-05 |
+| `bloch-swing` | farthest mean position, force 0.2, hop 1 (theory 4 J / F exp(-1 / (8 sigma^2))) | 19.930675 | 19.930676 | 4.20e-08 |
+| `bloch-norm` | largest abs(total probability - 1) over 1.2 periods, force 0.2 (limit 1e-10) | 5.4733995e-14 | 0 | 5.47e-14 |
+| `bloch-free` | mean position after 20 time units without force, wavenumber pi / 2 (theory 2 J t exp(-1 / (8 sigma^2))) | 39.861325 | 39.861352 | 6.85e-07 |
