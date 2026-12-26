@@ -10,6 +10,7 @@
     "trace": {
       "framework": "CTest",
       "requirements": [
+        "REQ-bloch",
         "REQ-double-slit",
         "REQ-far-side",
         "REQ-finite-well",

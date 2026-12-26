@@ -3,6 +3,7 @@ test_wave
 test_oscillator
 test_well
 test_zener
+test_bloch
 test_gif
 test_observer
 build/
