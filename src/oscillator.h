@@ -5,11 +5,17 @@
 
 /* The harmonic oscillator V = omega^2 x^2 / 2 (hbar = m = 1, handbook page 7). */
 
-/* The `count` lowest eigenvalues of the grid Hamiltonian -1/2 psi'' + V psi on `grid` (hard walls
- * at both ends, second differences), found by Sturm-sequence bisection to a relative 1e-12 and
- * written in increasing order into levels. Returns 0, or -1 for fewer than 3 points, a
- * non-positive spacing, or count outside 1..grid.n. */
-int oscillator_levels(Grid grid, double omega, int count, double *levels);
+/* Where oscillator_levels writes: `count` energies into `energy`. */
+typedef struct {
+    int count;
+    double *energy;
+} LevelsOut;
+
+/* The out.count lowest eigenvalues of the grid Hamiltonian -1/2 psi'' + V psi on `grid` (hard
+ * walls at both ends, second differences), found by Sturm-sequence bisection to a relative 1e-12
+ * and written in increasing order into out.energy. Returns 0, or -1 for fewer than 3 points, a
+ * non-positive spacing, or a count outside 1..grid.n. */
+int oscillator_levels(Grid grid, double omega, LevelsOut out);
 
 /* Replaces the potential of w with omega^2 x^2 / 2. */
 void oscillator_set_well(Wave *w, double omega);

@@ -25,8 +25,10 @@ static int count_below(Grid g, double omega, double e)
     return count;
 }
 
-int oscillator_levels(Grid grid, double omega, int count, double *levels)
+int oscillator_levels(Grid grid, double omega, LevelsOut out)
 {
+    int count = out.count;
+    double *levels = out.energy;
     if (grid.n < 3 || !(grid.dx > 0.0) || count < 1 || count > grid.n) {
         return -1;
     }

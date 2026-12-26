@@ -522,7 +522,8 @@ static int oscillator_view(void)
             continue;
         }
         render_frame(&w, 0.6, buf, sizeof buf);
-        int col = (int)lround((xc - w.x0) / (w.dx * ((w.n + RENDER_COLS - 1) / RENDER_COLS)));
+        int per = (w.n + RENDER_COLS - 1) / RENDER_COLS; /* grid points per column, as render.c */
+        int col = (int)lround((xc - w.x0) / (w.dx * per));
         printf("%s%s%*s^%s\n", tty ? "\033[H" : "", buf, col < 0 ? 0 : col, "",
                tty ? "\033[K" : "");
         printf("t %6.2f  <x> %6.3f  classical %6.3f  variance %.4f (ground 0.5)%s\n", t,

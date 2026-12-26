@@ -1583,7 +1583,7 @@ static void fig_oscillator(void)
 {
     double levels[10];
     Grid lg = {1001, -10.0, 0.02, 0.0};
-    if (oscillator_levels(lg, 1.0, 10, levels) != 0) {
+    if (oscillator_levels(lg, 1.0, (LevelsOut){10, levels}) != 0) {
         exit(1);
     }
     int n = 0;

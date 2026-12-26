@@ -32,7 +32,8 @@ static void test_levels_are_equally_spaced(void)
     int compared = 0;
     for (int k = 0; k < 2; k++) {
         double levels[10] = {0};
-        CHECK(oscillator_levels(grid, omegas[k], 10, levels) == 0, "valid grid refused");
+        CHECK(oscillator_levels(grid, omegas[k], (LevelsOut){10, levels}) == 0,
+              "valid grid refused");
         for (int n = 0; n < 10; n++) {
             double want = omegas[k] * (n + 0.5);
             CHECK(near(levels[n], want, want, 0.001), "omega %g, n %d: E = %.8g, theory %g",
@@ -101,8 +102,9 @@ static void test_kick_makes_the_moving_coherent_state(void)
 static void test_rejects_bad_grid(void)
 {
     double levels[4];
-    CHECK(oscillator_levels((Grid){2, -1.0, 1.0, 0.0}, 1.0, 1, levels) == -1, "2 points accepted");
-    CHECK(oscillator_levels((Grid){100, -1.0, 0.0, 0.0}, 1.0, 1, levels) == -1,
+    CHECK(oscillator_levels((Grid){2, -1.0, 1.0, 0.0}, 1.0, (LevelsOut){1, levels}) == -1,
+          "2 points accepted");
+    CHECK(oscillator_levels((Grid){100, -1.0, 0.0, 0.0}, 1.0, (LevelsOut){1, levels}) == -1,
           "zero spacing accepted");
 }
 
