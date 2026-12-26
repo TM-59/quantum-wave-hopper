@@ -33,6 +33,10 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
 
 - `src/zener.c` integrates a two-level system swept through an avoided crossing (the exact exponential of H at the middle of each step) and measures the jump probability. Only `./quantum-wave-hopper --sweep` and page 9 of the handbook (S37) use it.
 
+## Bloch oscillations (issue #105)
+
+- `src/bloch.c` steps a packet along a chain of sites with hopping and a constant force by Crank–Nicolson (a tridiagonal solve of its own; `src/wave.c` is unchanged) and measures its position and its return to the initial state. Only `./quantum-wave-hopper --bloch` and page 10 of the handbook (S38) use it.
+
 ## Double barrier (M2, issue #2)
 
 - The physics is in added functions of `src/wave.c` (the transfer matrix `layers_transmission`, the resonance search `double_barrier_resonance`, packet averages, time-evolution experiments). Existing functions and outputs do not change.
