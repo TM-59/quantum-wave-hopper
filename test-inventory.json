@@ -9,7 +9,13 @@
     },
     "trace": {
       "framework": "CTest",
-      "requirements": ["REQ-double-slit", "REQ-far-side", "REQ-oscillator", "REQ-resonance", "REQ-wave-physics"],
+      "requirements": [
+        "REQ-double-slit",
+        "REQ-far-side",
+        "REQ-oscillator",
+        "REQ-resonance",
+        "REQ-wave-physics"
+      ],
       "description": "Only the unit testcases named with a [REQ-...] marker."
     },
     "perf": {
