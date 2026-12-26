@@ -43,9 +43,13 @@ story_bench: $(FARSIDE) tests/story_bench.c $(FARSIDE_H)
 test_oscillator: src/wave.c src/oscillator.c tests/test_oscillator.c src/wave.h src/oscillator.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
-test: test_wave test_oscillator test_gif test_observer test_resonance test_slits test_farside story_bench
+test_well: src/well.c tests/test_well.c src/well.h src/oscillator.h src/wave.h
+	$(CC) $(CFLAGS) -o $@ src/well.c tests/test_well.c $(LDLIBS)
+
+test: test_wave test_oscillator test_well test_gif test_observer test_resonance test_slits test_farside story_bench
 	./test_wave
 	./test_oscillator
+	./test_well
 	./test_gif
 	./test_observer
 	./test_resonance
@@ -116,7 +120,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f quantum-wave-hopper test_wave test_oscillator test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
+	rm -f quantum-wave-hopper test_wave test_oscillator test_well test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -126,7 +130,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_wave test_oscillator test_gif test_observer test_resonance test_slits test_farside story_bench
+TM_UNIT_BINS := test_wave test_oscillator test_well test_gif test_observer test_resonance test_slits test_farside story_bench
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:

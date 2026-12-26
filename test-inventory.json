@@ -12,6 +12,7 @@
       "requirements": [
         "REQ-double-slit",
         "REQ-far-side",
+        "REQ-finite-well",
         "REQ-oscillator",
         "REQ-resonance",
         "REQ-wave-physics"
