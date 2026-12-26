@@ -7,6 +7,7 @@
 #include <unistd.h>
 
 #include "gif.h"
+#include "oscillator.h"
 #include "render.h"
 #include "slits.h"
 #include "svg.h"
@@ -461,6 +462,82 @@ static int play(void)
     }
 }
 
+/* The harmonic oscillator (handbook S35): kick a packet in a parabolic well and watch it swing
+ * with the classical particle (^) without spreading. Without a terminal it prints the packet
+ * started at x = 3 a quarter period later, when it is at the bottom of the well. */
+static int oscillator_view(void)
+{
+    Wave w;
+    if (wave_init(&w, (Grid){.n = 1921, .x0 = -12.0, .dx = 0.0125, .dt = 0.002})) {
+        return 1;
+    }
+    oscillator_set_well(&w, 1.0);
+    oscillator_coherent(&w, 1.0, 3.0, 0.0);
+    double xc = 3.0, pc = 0.0, t = 0.0;
+    static char buf[RENDER_COLS * RENDER_ROWS * 4];
+    int tty = isatty(STDIN_FILENO);
+    if (tty) {
+        tcgetattr(STDIN_FILENO, &saved);
+        struct termios raw = saved;
+        raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+        raw.c_cc[VMIN] = 0;
+        raw.c_cc[VTIME] = 0;
+        tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+        if (atexit(restore) != 0) {
+            restore();
+            wave_free(&w);
+            return 1;
+        }
+        (void)fputs("\033[2J\033[?25l", stdout);
+    }
+    struct timespec tick = {0, 40 * 1000000L};
+    for (;;) {
+        char c;
+        while (tty && read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                wave_free(&w);
+                return 0;
+            }
+            if (c == 'k' || c == 'j') {
+                double dp = c == 'k' ? 1.0 : -1.0;
+                oscillator_kick(&w, dp);
+                pc += dp;
+            }
+            if (c == 'r') {
+                oscillator_coherent(&w, 1.0, 3.0, 0.0);
+                xc = 3.0;
+                pc = 0.0;
+                t = 0.0;
+            }
+        }
+        for (int k = 0; k < 10; k++) {
+            wave_step(&w);
+            /* the classical particle: an exact rotation in phase space */
+            double ct = cos(w.dt), st = sin(w.dt), x = xc;
+            xc = x * ct + pc * st;
+            pc = pc * ct - x * st;
+        }
+        t += 10 * w.dt;
+        if (!tty && t < 1.5707963) {
+            continue;
+        }
+        render_frame(&w, 0.6, buf, sizeof buf);
+        int per = (w.n + RENDER_COLS - 1) / RENDER_COLS; /* grid points per column, as render.c */
+        int col = (int)lround((xc - w.x0) / (w.dx * per));
+        printf("%s%s%*s^%s\n", tty ? "\033[H" : "", buf, col < 0 ? 0 : col, "",
+               tty ? "\033[K" : "");
+        printf("t %6.2f  <x> %6.3f  classical %6.3f  variance %.4f (ground 0.5)%s\n", t,
+               wave_mean_x(&w), xc, wave_variance_x(&w), tty ? "\033[K" : "");
+        if (!tty) {
+            wave_free(&w);
+            return 0;
+        }
+        puts("k / j kick right / left   r start again   q quit   (well V = x^2 / 2)\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -474,6 +551,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--slits") == 0) {
         return slits(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--oscillator") == 0) {
+        return oscillator_view();
     }
     if (argc > 1 && strcmp(argv[1], "--gif") == 0) {
         return gif_demo(argc > 2 ? argv[2] : "demo.gif");

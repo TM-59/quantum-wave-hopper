@@ -130,3 +130,8 @@ Units: hbar = m = 1. The last column is the relative error; where the theory col
 | `sl-steps` | steps of the default run (lambda 2.5): until a free packet's centre would be at x = 9 (theory ceil(21 / v_g / dt)) | 436 | 436 | 0.00e+00 |
 | `sl-clamp-lambda` | wavelength after asking for 9 (theory 4: clamped) | 4 | 4 | 0.00e+00 |
 | `sl-clamp-width` | slit width after asking for 9 with the separation clamped to 4 (theory 3.0: at least 1 of wall between) | 3 | 3 | 0.00e+00 |
+| `osc-e0` | lowest grid level, omega = 1, dx = 0.02 (theory 1/2) | 0.4999875 | 0.5 | 2.50e-05 |
+| `osc-e9` | tenth grid level, omega = 1, dx = 0.02 (theory 19/2) | 9.497737 | 9.5 | 2.38e-04 |
+| `osc-spacing` | E_9 - E_8, omega = 1 (theory 1) | 0.99954985 | 1 | 4.50e-04 |
+| `osc-centre` | largest abs(<x> - 3 cos t) over two periods, x0 = 3 (limit 0.03) | 0.0047423705 | 0 | 4.74e-03 |
+| `osc-width` | largest abs(variance - 1/2) over two periods (limit 0.005) | 0.0017668714 | 0 | 1.77e-03 |

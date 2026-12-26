@@ -14,6 +14,7 @@ function(tm_check name labels)
 endfunction()
 
 tm_check("test_wave [REQ-wave-physics]" "unit;trace" ./test_wave)
+tm_check("test_oscillator [REQ-oscillator]" "unit;trace" ./test_oscillator)
 tm_check("test_gif" "unit" ./test_gif)
 tm_check("test_observer [REQ-wave-physics]" "unit;trace" ./test_observer)
 tm_check("test_resonance [REQ-resonance]" "unit;trace" ./test_resonance)

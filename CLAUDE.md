@@ -13,13 +13,17 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
   then enable Emscripten and run `make web && node scripts/smoke.cjs` locally.
 - The theory handbook is `docs/theory/`. `make theory-figs` regenerates the figures and the table of measured values from `tests/theory_figs.c`, and `make theory-check`
   fails on gaps in the coverage table (statement → page → figure → function → test), broken links, vanished function names and public functions not listed. When adding a law or rule, add its page, figure and table row in the same PR.
-  Keep the "34 statements" in the README equal to the number of rows in the table.
+  Keep the "35 statements" in the README equal to the number of rows in the table.
 - On phones (width 720px or less, height 500px or less, touch first), every text in the DOM and on the canvas is 14 CSS px or more, and controls are 44 CSS px or more. `make smoke` measures at 390×844 and 844×390. `window.__tmGate` is read only.
 - Format, lint and type-check with `make fmt` / `make check-style` (clang-format, clang-tidy, -Werror, Ruff, mypy strict, Biome, tsc --checkJs; versions in uv.lock and package-lock.json). No suppression comments or exclusions.
   `web/physics.d.mts` holds the types of `dist/physics.mjs` made by `make web` (kept by hand in step with EXPORTED_FUNCTIONS in the Makefile and the C declarations). On machines where the C library headers are not in the default place, use `TIDY_EXTRA="-isystem <dir>"`.
 - CI is only the light PR gate (`make test && make plots` in docker build, and `make check-style`). The WASM build, screenshots and E2E are local only.
 - Public repository. Commits and PRs carry no generative-AI signature and no private information (check for private information and review the diff before publishing).
 - Real screenshots are in `docs/images/` (taken by `make smoke`); the original artwork, its prompts and the decisions are in `assets/art/` and `docs/art-direction.md`.
+
+## Harmonic oscillator (issue #101)
+
+- `src/oscillator.c` finds the levels of the grid Hamiltonian in V = ω²x²/2 by Sturm bisection and prepares and kicks coherent states for the unchanged `wave_step`. Only `./quantum-wave-hopper --oscillator` and page 7 of the handbook (S35) use it.
 
 ## Double barrier (M2, issue #2)
 

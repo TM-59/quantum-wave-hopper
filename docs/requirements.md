@@ -10,6 +10,10 @@ matches the barrier formula and simulated tunnelling within 5 %; the browser ada
 packet-averaged theory within 1 %.
 Tests: `test_wave`, `test_observer`.
 
+### REQ-oscillator
+The harmonic oscillator (`src/oscillator.c`): the ten lowest grid levels for ω = 1 and ω = 2 within 0.1 % of ω(n + ½), and a coherent state whose centre follows the classical x(t) within 1 % of the amplitude and whose variance stays within 1 % of 1/(2ω).
+Tests: `test_oscillator`.
+
 ### REQ-resonance
 Two barriers: transfer matrices against the closed forms, T + R = 1, full transmission at the resonances, the Breit–Wigner line,
 packets on resonance within 1 % and decay at Γ₁ within 3 %, in the browser adapter.
