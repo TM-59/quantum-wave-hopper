@@ -2,6 +2,7 @@ quantum-wave-hopper
 test_wave
 test_oscillator
 test_well
+test_zener
 test_gif
 test_observer
 build/

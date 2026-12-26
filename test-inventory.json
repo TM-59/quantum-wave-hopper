@@ -13,6 +13,7 @@
         "REQ-double-slit",
         "REQ-far-side",
         "REQ-finite-well",
+        "REQ-landau-zener",
         "REQ-oscillator",
         "REQ-resonance",
         "REQ-wave-physics"
