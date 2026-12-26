@@ -4,7 +4,7 @@ Steer a quantum wave packet at a potential barrier and tune how much tunnels thr
 
 ![demo](docs/demo.gif)
 
-**Theory handbook**: [docs/theory/](docs/theory/README.md) — 34 statements (the Schrödinger equation, the Gaussian packet, group velocity on a grid, the probability current, barrier transmission and tunnelling, the Crank–Nicolson scheme and its unitarity, the tridiagonal solve, accuracy, the hard walls, the program's rules, the rules of the story layer, and two barriers: transfer matrices, resonant tunnelling, the Breit–Wigner line and the lifetime ħ/Γ; and two dimensions: the alternating-direction Crank–Nicolson step, the far screen and Fraunhofer, the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
+**Theory handbook**: [docs/theory/](docs/theory/README.md) — 35 statements (the Schrödinger equation, the Gaussian packet, group velocity on a grid, the probability current, barrier transmission and tunnelling, the Crank–Nicolson scheme and its unitarity, the tridiagonal solve, accuracy, the hard walls, the program's rules, the rules of the story layer, and two barriers: transfer matrices, resonant tunnelling, the Breit–Wigner line and the lifetime ħ/Γ; and two dimensions: the alternating-direction Crank–Nicolson step, the far screen and Fraunhofer, the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers; and the harmonic oscillator: its levels and the coherent state), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
 ## Browser observatory
 
@@ -82,6 +82,7 @@ make && ./quantum-wave-hopper          # interactive
 ./quantum-wave-hopper --gif docs/demo.gif  # scripted tunnelling run as an animated GIF
 ./quantum-wave-hopper --resonance docs     # two barriers: docs/resonance.svg and docs/resonance.csv
 ./quantum-wave-hopper --slits docs         # double slit: docs/slits.svg, docs/slits.csv and docs/slits.gif
+./quantum-wave-hopper --oscillator         # kick a packet (k / j) in a parabolic well and watch it swing
 make test && make plots                # unit tests and docs/*.svg
 docker build -t quantum-wave-hopper .  # same, reproducibly
 make web && make play                  # browser observatory at http://localhost:4216 (needs emcc)

@@ -3,6 +3,7 @@
  * same solver (src/wave.c) and browser adapter (src/observer.c) the program uses; nothing here
  * changes them. */
 #include "../src/observer.h"
+#include "../src/oscillator.h"
 #include "../src/resonance.h"
 #include "../src/slits.h"
 #include "../src/svg.h"
@@ -1576,6 +1577,60 @@ static void fig_sl_adapter(void)
          "probability", n, s, 2);
 }
 
+/* S35: the harmonic oscillator, the grid levels against omega (n + 1/2) and a coherent state
+ * against the classical orbit. */
+static void fig_oscillator(void)
+{
+    double levels[10];
+    Grid lg = {1001, -10.0, 0.02, 0.0};
+    if (oscillator_levels(lg, 1.0, 10, levels) != 0) {
+        exit(1);
+    }
+    int n = 0;
+    for (int k = 0; k < 10; k++, n++) {
+        xs[n] = (float)k;
+        ya[n] = (float)levels[k];
+        yb[n] = (float)(k + 0.5);
+    }
+    value("osc-e0", "lowest grid level, omega = 1, dx = 0.02 (theory 1/2)", levels[0], 0.5);
+    value("osc-e9", "tenth grid level, omega = 1, dx = 0.02 (theory 19/2)", levels[9], 9.5);
+    value("osc-spacing", "E_9 - E_8, omega = 1 (theory 1)", levels[9] - levels[8], 1.0);
+    Series sl[] = {{"oscillator_levels", ya, "#1f77b4"}, {"omega (n + 1/2)", yb, "#d62728"}};
+    plot("oscillator-levels.svg", "Harmonic oscillator: the ten lowest levels", "n", "energy E_n",
+         n, sl, 2);
+
+    Wave w;
+    if (wave_init(&w, (Grid){1921, -12.0, 0.0125, 0.002}) != 0) {
+        exit(1);
+    }
+    oscillator_set_well(&w, 1.0);
+    oscillator_coherent(&w, 1.0, 3.0, 0.0);
+    double worst_x = 0.0, worst_v = 0.0;
+    n = 0;
+    for (int step = 0; step * w.dt <= 4.0 * PI + 1e-9; step++) {
+        double t = step * w.dt, x = wave_mean_x(&w), var = wave_variance_x(&w);
+        worst_x = fmax(worst_x, fabs(x - 3.0 * cos(t)));
+        worst_v = fmax(worst_v, fabs(var - 0.5));
+        if (step % 50 == 0) {
+            xs[n] = (float)t;
+            ya[n] = (float)x;
+            yb[n] = (float)(3.0 * cos(t));
+            yc[n] = (float)(10.0 * (var - 0.5));
+            n++;
+        }
+        wave_step(&w);
+    }
+    wave_free(&w);
+    value("osc-centre", "largest abs(<x> - 3 cos t) over two periods, x0 = 3 (limit 0.03)", worst_x,
+          0.0);
+    value("osc-width", "largest abs(variance - 1/2) over two periods (limit 0.005)", worst_v, 0.0);
+    Series sc[] = {{"<x>, Crank-Nicolson", ya, "#1f77b4"},
+                   {"3 cos t", yb, "#d62728"},
+                   {"10 x (variance - 1/2)", yc, "#2ca02c"}};
+    plot("oscillator-coherent.svg", "Coherent state started at x = 3: centre and width", "time",
+         "position", n, sc, 3);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1618,6 +1673,7 @@ int main(int argc, char **argv)
     fig_one_slit();
     fig_absorber();
     fig_sl_adapter();
+    fig_oscillator();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;
