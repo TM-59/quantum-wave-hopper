@@ -2,6 +2,7 @@
  * bisection, and the coherent state prepared for the Crank-Nicolson step of wave.c. */
 #include "oscillator.h"
 
+#include <complex.h>
 #include <math.h>
 
 /* Number of eigenvalues of the tridiagonal grid Hamiltonian (diagonal 1/dx^2 + V_j, off-diagonal
@@ -58,4 +59,11 @@ void oscillator_set_well(Wave *w, double omega)
 void oscillator_coherent(Wave *w, double omega, double x0, double p0)
 {
     wave_gaussian(w, (Packet){x0, sqrt(0.5 / omega), p0});
+}
+
+void oscillator_kick(Wave *w, double dp)
+{
+    for (int j = 0; j < w->n; j++) {
+        w->psi[j] *= cexp(I * dp * wave_x(w, j));
+    }
 }

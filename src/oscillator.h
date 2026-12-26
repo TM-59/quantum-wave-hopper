@@ -18,4 +18,7 @@ void oscillator_set_well(Wave *w, double omega);
  * (a normalised Gaussian of width sigma^2 = 1 / (2 omega)). */
 void oscillator_coherent(Wave *w, double omega, double x0, double p0);
 
+/* A sudden push: multiplies psi by exp(i dp x), adding dp to the mean momentum. */
+void oscillator_kick(Wave *w, double dp);
+
 #endif

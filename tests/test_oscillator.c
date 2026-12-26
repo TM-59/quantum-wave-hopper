@@ -1,6 +1,7 @@
 /* The harmonic oscillator (handbook S35): src/oscillator.c against E_n = omega (n + 1/2) and the
  * coherent state against the classical orbit. Every comparison is written so that NaN fails, and
  * each check counts the comparisons it made so a loop that silently runs zero times fails too. */
+#include <complex.h>
 #include <math.h>
 #include <stdio.h>
 
@@ -77,6 +78,26 @@ static void test_coherent_state_follows_the_classical_orbit(void)
     CHECK(samples >= 50, "compared %d samples, need at least 50", samples);
 }
 
+static void test_kick_makes_the_moving_coherent_state(void)
+{
+    Wave a, b;
+    Grid g = {1921, -12.0, 0.0125, 0.002};
+    if (wave_init(&a, g) != 0 || wave_init(&b, g) != 0) {
+        CHECK(0, "wave_init failed");
+        return;
+    }
+    oscillator_coherent(&a, 1.0, 3.0, 0.0);
+    oscillator_kick(&a, 2.0);
+    oscillator_coherent(&b, 1.0, 3.0, 2.0);
+    double complex overlap = 0.0;
+    for (int j = 0; j < g.n; j++) {
+        overlap += conj(a.psi[j]) * b.psi[j] * g.dx;
+    }
+    CHECK(near(cabs(overlap), 1.0, 1.0, 1e-12), "|<kicked|coherent(3, 2)>| = %.15g", cabs(overlap));
+    wave_free(&a);
+    wave_free(&b);
+}
+
 static void test_rejects_bad_grid(void)
 {
     double levels[4];
@@ -89,6 +110,7 @@ int main(void)
 {
     test_levels_are_equally_spaced();
     test_coherent_state_follows_the_classical_orbit();
+    test_kick_makes_the_moving_coherent_state();
     test_rejects_bad_grid();
     if (failures) {
         printf("%d failure(s)\n", failures);
