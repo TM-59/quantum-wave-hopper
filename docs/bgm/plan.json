@@ -1,8 +1,8 @@
 {
- "note": "BGM の生成計画(quantum-wave-hopper M63 #29、親 project-context#598)。caption は音の特徴だけ(曲名・作者・作品名を書かない。musical-notation-translator の docs/copyright-policy.md)。どの場面も文字か計器を読むので全部器楽。soft の曲のループは bars × 4 × 60 / bpm ≥ 16 秒(lab 30.0・story 25.7・dawn 23.2 秒)。候補は Colab の GPU で作る(local-llm-ops #260、python -m tools.colab bgm)、落ちる先は scripts/bgm_gen.py(手元の CPU)。scripts/bgm_bake.py が門・ループの切り出し・書き出し(web/bgm/)。",
+ "note": "BGM generation plan (quantum-wave-hopper M63 #29). Captions describe only the sound (no song, composer or work names, under the owner's copyright policy). Every scene reads text or instruments, so all tracks are instrumental. Soft loops satisfy bars × 4 × 60 / bpm ≥ 16 s (lab 30.0, story 25.7, dawn 23.2 s). Candidates are made on a Colab GPU with the owner's private tooling; the fallback is scripts/bgm_gen.py (local CPU). scripts/bgm_bake.py runs the gate, cuts the loops and exports them (web/bgm/).",
  "engine": "ACE-Step/Ace-Step1.5:acestep-v15-turbo",
  "steps": 8,
- "note_loop": "ループは生成の長さより十分短く取り、継ぎ目の始点を探す余地を残す。soft の曲は継ぎ目を 2 秒重ね、長さを 1 小節ずつ縮めて 16 秒以上で継ぎ目の音色の跳びが最小の物を採る。pulse は 0.12 秒(拍がずれない)。",
+ "note_loop": "Loops are taken well shorter than the generated length to leave room to search for the seam start. Soft tracks overlap the seam by 2 s, shrink the length one bar at a time, and take the one of 16 s or more with the smallest seam timbre jump. Pulse uses 0.12 s (the beat does not slip).",
  "seeds": [
   951,
   952,
@@ -11,10 +11,10 @@
   955,
   956
  ],
- "note_seeds": "seed は 1 場面 6 本。pulse の場面は caption 3 つ(頭から拍が続く指示。gravity-well #35 で前半が薄い候補が出た学び)。他の作品と同じ caption・seed を使わない(既存の plan.json の seed 11〜946 と別の 951〜956)。",
+ "note_seeds": "6 seeds per scene. The pulse scene has 3 captions (asking for a beat from the start; learned from gravity-well #35, where candidates with a thin first half appeared). No caption or seed is shared with other works (951 to 956, apart from seeds 11 to 946 in the existing plan.json files).",
  "scenes": {
   "lab": {
-   "role": "基調(1 次元の観測所・二重障壁・二重スリット)",
+   "role": "base (the 1D observatory, double barrier, double slit)",
    "loop": true,
    "bpm": 64,
    "key": "A major",
@@ -28,7 +28,7 @@
    ]
   },
   "night": {
-   "role": "戦闘の役(向こう側 の夜。ダイヤルを合わせて粒子を撃ち、電池と時間で向こう側を探す間)",
+   "role": "battle role (the nights of The Far Side, while setting the dial, firing particles and searching for the far side on battery and time)",
    "loop": true,
    "bpm": 110,
    "key": "E minor",
@@ -43,7 +43,7 @@
    "pick": "night-c1-s955"
   },
   "story": {
-   "role": "物語(向こう側 の場面。重い場面 letter・fall・dark は 0.4 倍)",
+   "role": "story (The Far Side scenes; 0.4x in the heavy scenes letter, fall, dark)",
    "loop": true,
    "bpm": 56,
    "key": "A major",
@@ -57,7 +57,7 @@
    ]
   },
   "dawn": {
-   "role": "結末(dawn の場面)",
+   "role": "ending (the dawn scene)",
    "loop": true,
    "bpm": 62,
    "key": "D major",
@@ -71,5 +71,5 @@
    ]
   }
  },
- "note_pick": "pick は門を通った候補の中から波形を見て選ぶ時だけ書く(門は変えない。scripts/bgm_bake.py は pick が門を落ちていれば点数で選ぶ)。night: 点数で選ばれた night-c1-s952 は 1 周 35 秒の頭の約 3.5 秒に拍が無い(落ち込み 1.5 秒・静かな窓 0.058 で門は通る)。戦闘の役はすぐ分かる必要があるので、頭から終わりまで拍が続く night-c1-s955(拍の強さ 0.773・落ち込み 0・継ぎ目の音色 1.1)を採る。"
+ "note_pick": "pick is written only when choosing by eye from the waveforms among candidates that passed the gate (the gate does not change; scripts/bgm_bake.py chooses by score if the pick fails the gate). night: night-c1-s952, chosen by score, has no beat in the first 3.5 s or so of its 35 s loop (it passes the gate with a dip of 1.5 s and a quiet window of 0.058). The battle role must be recognisable at once, so night-c1-s955, which keeps a beat from start to end (beat strength 0.773, dip 0, seam timbre 1.1), is used."
 }
