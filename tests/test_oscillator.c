@@ -46,7 +46,7 @@ static int follow(double x0, double p0)
 {
     const double omega = 1.0, period = 2.0 * 3.14159265358979323846 / omega;
     Wave w;
-    if (wave_init(&w, (Grid){801, -20.0, 0.05, 0.005}) != 0) {
+    if (wave_init(&w, (Grid){1921, -12.0, 0.0125, 0.002}) != 0) {
         CHECK(0, "wave_init failed");
         return 0;
     }
@@ -55,7 +55,7 @@ static int follow(double x0, double p0)
     double amplitude = hypot(x0, p0 / omega);
     int samples = 0;
     for (int step = 0; step * w.dt <= 2.0 * period + 1e-9; step++) {
-        if (step % 100 == 0) {
+        if (step % 250 == 0) {
             double t = step * w.dt;
             double want = x0 * cos(omega * t) + p0 / omega * sin(omega * t);
             double x = wave_mean_x(&w), var = wave_variance_x(&w);
