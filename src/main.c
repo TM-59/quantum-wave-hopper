@@ -13,6 +13,7 @@
 #include "svg.h"
 #include "wave.h"
 #include "well.h"
+#include "zener.h"
 
 #define GRID 3900
 #define DX 0.1
@@ -641,6 +642,108 @@ static int well_view(void)
     }
 }
 
+#define SWEEP_COLS 61
+#define SWEEP_ROWS 13
+#define SWEEP_REACH 200.0 /* uncoupled energies at the ends of the sweep, in gaps */
+#define SWEEP_SHOWN 12.0  /* and at the ends of the picture */
+
+/* One frame of the sweep view: the two energy levels through the crossing, each drawn in a
+ * shade that tells how much of the system is on it at that moment (@ all, . none), then the
+ * probability of having jumped beside the Landau-Zener formula. */
+static void sweep_frame(ZenerSpec spec, const char *eol)
+{
+    const char *shade = ".:-=+*#%@";
+    char grid[SWEEP_ROWS][SWEEP_COLS + 1];
+    for (int r = 0; r < SWEEP_ROWS; r++) {
+        memset(grid[r], ' ', SWEEP_COLS);
+        grid[r][SWEEP_COLS] = '\0';
+    }
+    ZenerState s;
+    double end = SWEEP_REACH * spec.gap / spec.rate, shown = SWEEP_SHOWN * spec.gap / spec.rate;
+    double now = -end, jumped = 0.0;
+    if (zener_lower(&spec, now, &s) != 0) {
+        return;
+    }
+    for (int c = 0; c <= SWEEP_COLS; c++) {
+        double to = c < SWEEP_COLS ? -shown + 2.0 * shown * c / (SWEEP_COLS - 1) : end;
+        if (zener_advance(&spec, (ZenerSpan){now, to, c == 0 || c == SWEEP_COLS ? 40000 : 400},
+                          &s) != 0) {
+            return;
+        }
+        now = to;
+        jumped = zener_upper(&spec, now, &s);
+        if (c < SWEEP_COLS) {
+            double level = hypot(0.5 * spec.rate * now, spec.gap) / spec.gap;
+            int up = SWEEP_ROWS / 2 - (int)lround(level),
+                down = SWEEP_ROWS / 2 + (int)lround(level);
+            if (up >= 0 && down < SWEEP_ROWS) {
+                grid[up][c] = shade[(int)lround(8.0 * jumped)];
+                grid[down][c] = shade[(int)lround(8.0 * (1.0 - jumped))];
+            }
+        }
+    }
+    printf("energy%s", eol);
+    for (int r = 0; r < SWEEP_ROWS; r++) {
+        printf(" %s%s", grid[r], eol);
+    }
+    printf(" %-30s%31s%s", "before the crossing", "time ->  after", eol);
+    printf("gap %.2f   rate %.2f   gap^2 / rate %.3f%s", spec.gap, spec.rate,
+           spec.gap * spec.gap / spec.rate, eol);
+    printf("jumped to the upper level: %.4f   exp(-2 pi gap^2 / rate) = %.4f%s", jumped,
+           exp(-2.0 * 3.14159265358979323846 * spec.gap * spec.gap / spec.rate), eol);
+}
+
+/* The Landau-Zener transition (handbook S37): sweep a two-level system through its avoided
+ * crossing, slowly or quickly. Without a terminal it prints a slow, a middling and a fast
+ * sweep. */
+static int sweep_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        sweep_frame((ZenerSpec){1.0, 1.0}, "\n");
+        sweep_frame((ZenerSpec){1.0, 8.0}, "\n");
+        sweep_frame((ZenerSpec){1.0, 64.0}, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int pace = 6, gap = 10; /* rate = 2^(pace / 2), gap in tenths */
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'f' && pace < 16) {
+                pace++;
+            }
+            if (c == 's' && pace > -4) {
+                pace--;
+            }
+            if (c == 'w' && gap < 20) {
+                gap++;
+            }
+            if (c == 'n' && gap > 5) {
+                gap--;
+            }
+        }
+        (void)fputs("\033[H\033[J", stdout);
+        sweep_frame((ZenerSpec){gap / 10.0, pow(2.0, 0.5 * pace)}, "\033[K\n");
+        puts("f/s sweep faster / slower  w/n wider / narrower gap  q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -654,6 +757,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--slits") == 0) {
         return slits(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--sweep") == 0) {
+        return sweep_view();
     }
     if (argc > 1 && strcmp(argv[1], "--well") == 0) {
         return well_view();

@@ -84,6 +84,7 @@ make && ./quantum-wave-hopper          # interactive
 ./quantum-wave-hopper --slits docs         # double slit: docs/slits.svg, docs/slits.csv and docs/slits.gif
 ./quantum-wave-hopper --oscillator         # kick a packet (k / j) in a parabolic well and watch it swing
 ./quantum-wave-hopper --well               # deepen (w / s) or widen (a / z) a square well and watch bound states appear
+./quantum-wave-hopper --sweep              # sweep two levels through their avoided crossing faster (f) or slower (s): jump or follow
 make test && make plots                # unit tests and docs/*.svg
 docker build -t quantum-wave-hopper .  # same, reproducibly
 make web && make play                  # browser observatory at http://localhost:4216 (needs emcc)

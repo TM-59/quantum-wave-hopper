@@ -29,6 +29,10 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
 
 - `src/well.c` finds the bound states of the grid Hamiltonian with a square well by Sturm bisection. Only `./quantum-wave-hopper --well` and page 8 of the handbook (S36) use it.
 
+## Landau–Zener transition (issue #106)
+
+- `src/zener.c` integrates a two-level system swept through an avoided crossing (the exact exponential of H at the middle of each step) and measures the jump probability. Only `./quantum-wave-hopper --sweep` and page 9 of the handbook (S37) use it.
+
 ## Double barrier (M2, issue #2)
 
 - The physics is in added functions of `src/wave.c` (the transfer matrix `layers_transmission`, the resonance search `double_barrier_resonance`, packet averages, time-evolution experiments). Existing functions and outputs do not change.
