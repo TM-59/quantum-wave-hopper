@@ -1,56 +1,56 @@
-# 成果の見せ方(The Far Side の A)
+# Showing achievement (part A of The Far Side)
 
-親 #35 の A(爽快感・達成感)のうち、物語「The Far Side」の分。いつ起きたかは C の夜(`src/farside.c`)が決め、
-画面はそれを見せるだけ。確率・封の判定・計数器の乱数(番地式)・時間・電池の値は変えない。
+The share of part A (thrill and sense of achievement) of parent #35 for the story "The Far Side". When something happens is decided by the C night (`src/farside.c`);
+the screen only shows it. Probabilities, seal verdicts, the counter randomness (address-based), time and battery values do not change.
 
-## 成果の瞬間(#68 A1、`web/reach.mjs`)
+## Moments of achievement (#68 A1, `web/reach.mjs`)
 
-| 瞬間                             | C の合図                                            | 画面をどれだけ埋めるか                                                   | 秒数   | 動きを減らす設定             |
-| -------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ | ------ | ---------------------------- |
-| 封をして夜を終えた               | `loud` が増える(`FB_SEALED`)                        | 観測の画面の全面: 白金の光・巨大な「SEALED」・36 片の紙吹雪・夜 n/5 の帯 | 1.8 秒 | 光と紙吹雪なし、文字だけ静止 |
-| 確かめの失敗(通過しすぎ・不足)   | `failures` が増える(`FB_TOO_MANY`・`FB_TOO_FEW`)    | 外枠を琥珀色で囲み、中ほどの文字と失敗の回数                             | 1.4 秒 | 枠と文字だけ静止             |
-| 二度読みの保留・電池切れ         | 帯が `FB_NOT_YET`・`FB_BLACKOUT`・`FB_SUN` に変わる | 外枠を青で囲み、「失敗ではない · 時間がかかる」                          | 1.4 秒 | 枠と文字だけ静止             |
-| 重い場面(手紙・崩落・闇)の前の封 | C が帯を消す                                        | 出さない(暗い静止パネルのまま)                                           | —      | —                            |
-| 夜明け                           | 場面 `dawn`                                         | A3 のまとめ                                                              | —      | —                            |
+| Moment | C signal | How much of the screen | Seconds | Reduced motion |
+| -- | -- | -- | -- | -- |
+| Sealed and ended the night | `loud` grows (`FB_SEALED`) | the whole observation screen: platinum light, a huge "SEALED", 36 pieces of confetti, the night n/5 bar | 1.8 s | no light or confetti, only still text |
+| Failed check (too many or too few through) | `failures` grows (`FB_TOO_MANY`, `FB_TOO_FEW`) | an amber outer frame, text in the middle and the failure count | 1.4 s | only the frame and text, still |
+| Second reading on hold, battery dead | the banner becomes `FB_NOT_YET`, `FB_BLACKOUT` or `FB_SUN` | a blue outer frame, "Not a failure · it takes time" | 1.4 s | only the frame and text, still |
+| The seal before a heavy scene (letter, fall, dark) | C clears the banner | nothing (the dark still panel stays) | — | — |
+| Dawn | scene `dawn` | the A3 summary | — | — |
 
-- 失敗と保留は達成と見分ける: 紙吹雪と光を出さず、色も緑でなく琥珀と青。紙吹雪の置き場所は黄金角の固定の並びで、乱数を使わない。
+- Failures and holds are kept apart from achievements: no confetti or light, and amber and blue instead of green. Confetti positions follow a fixed golden-angle sequence, with no randomness.
 
-## 3 つの実験の成果の瞬間(#93 A4、同じ `web/reach.mjs` を各実験の図の上に)
+## Moments of achievement in the 3 experiments (#93 A4, the same `web/reach.mjs` over each experiment's chart)
 
-| 瞬間                                   | C の合図                                                                                     | 画面をどれだけ埋めるか                                                                 | 秒数   | 動きを減らす設定             |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------ | ---------------------------- |
-| 観測所: ちょうど半分が通った           | `done` で `pRight` が 0.5 の ±0.02 以内(`goalReached()` が偽 → 真、既存の小さな札と同じ条件) | 波の図の全面(`#reach`): 白金の光・「HALF THROUGH」・通過の % ・36 片の紙吹雪            | 1.8 秒 | 光と紙吹雪なし、文字だけ静止 |
-| 二重障壁: 波束が理論どおりに通った     | 1 つのエネルギーの走り(`mode` 0)が `done` で、`pRight / tPacket` が 1 の 1 % 以内(`tests/test_resonance.c` と同じ判定) | 二重障壁の図の全面(`#rs-reach`): 「{p} % THROUGH」・理論の % ・紙吹雪                  | 1.8 秒 | 同上                         |
-| 二重スリット: 遠くの幕ができて縞が出た | 両方のスリットを開けた走り(`mode` 0)が `done`(幕の測定が済む)                              | 二重スリットの図の全面(`#sl-reach`): 「FRINGES」・測った間隔と見え方 ・紙吹雪           | 1.8 秒 | 同上                         |
+| Moment | C signal | How much of the screen | Seconds | Reduced motion |
+| -- | -- | -- | -- | -- |
+| Observatory: exactly half went through | at `done`, `pRight` is within ±0.02 of 0.5 (`goalReached()` goes false → true, the same condition as the existing small card) | the whole wave chart (`#reach`): platinum light, "HALF THROUGH", the % through, 36 pieces of confetti | 1.8 s | no light or confetti, only still text |
+| Double barrier: the packet went through as the theory says | a single-energy run (`mode` 0) is `done` and `pRight / tPacket` is within 1 % of 1 (the same verdict as `tests/test_resonance.c`) | the whole double-barrier chart (`#rs-reach`): "{p} % THROUGH", the theory %, confetti | 1.8 s | same |
+| Double slit: the far screen formed and showed fringes | a run with both slits open (`mode` 0) is `done` (the screen measurement is finished) | the whole double-slit chart (`#sl-reach`): "FRINGES", the measured spacing and visibility, confetti | 1.8 s | same |
 
-- 観測所の半分に届かない走り・理論から 1 % を外れた走り・スリット 1 つや見張った走りは比べるための結果で失敗ではないので、何も出さない(琥珀の枠も出さない)。
-- 進行中: 3 つの実験とも走りが進んでいる間(`time` > 0・止めていない・`done` 前)は図を青の外枠で囲む(`data-running`)。動きを減らす設定では脈打たず一定。
-- `make smoke` の「half through covers the view once」「the agreement on resonance covers the two-barrier view」
-  「the finished screen with both slits covers the slit view」「watching which slit … with no celebration」「one third is not reported as half」が確かめる。
+- Observatory runs that miss half, runs more than 1 % from the theory, and runs with one slit or with a watcher are results for comparison, not failures, so nothing is shown (no amber frame either).
+- In progress: in all 3 experiments, while a run is advancing (`time` > 0, not stopped, before `done`), the chart gets a blue outer frame (`data-running`). With reduced motion it does not pulse.
+- "half through covers the view once", "the agreement on resonance covers the two-barrier view",
+  "the finished screen with both slits covers the slit view", "watching which slit … with no celebration" and "one third is not reported as half" in `make smoke` check this.
 
-## 進行中の計器(#69 A2、`web/hud.mjs`)
+## Instruments in progress (#69 A2, `web/hud.mjs`)
 
-夜の間だけ、画面の右下の一隅に出す(場面と夜明けでは隠す)。
+Shown only during the night, in one corner at the bottom right of the screen (hidden in scenes and at dawn).
 
-| 計器                 | 何の値か                                                             |
-| -------------------- | -------------------------------------------------------------------- |
-| 5 つの段             | 済んだ夜(塗り)・今夜(半分)・これから(枠)。C の `night`               |
-| 電池の帯(緑)         | `power`(読み値の帯と同じ 10 の目盛り)。赤の線 `redLine` を下回ると赤 |
-| 時計と数             | 尾根で過ごした時間 `hours`                                           |
-| 今夜の幅(黄の帯)     | `target` ± `tol`                                                     |
-| 帯の上の目盛りと k/n | 同じ設定で集めた割合 `poolK` / `poolN`(計数器の値)。幅に入ると緑     |
+| Instrument | Value |
+| -- | -- |
+| 5 steps | finished nights (filled), tonight (half), to come (outlined). C's `night` |
+| Battery bar (green) | `power` (the same 10 ticks as the reading bar). Red below the red line `redLine` |
+| Clock and number | time spent on the ridge, `hours` |
+| Tonight's band (yellow bar) | `target` ± `tol` |
+| Ticks above the bar and k/n | the fraction collected with the same setting, `poolK` / `poolN` (counter values). Green inside the band |
 
-計器は物語が隠すソルバの真の透過率を出さない(計数器の値だけ)。計器は `aria-hidden` で、同じ値は下の読み値が読み上げる。
+The instruments never show the solver's true transmission that the story hides (only counter values). The instruments are `aria-hidden`, and the readings below read the same values aloud.
 
-## 夜明けのまとめ(#70 A3)
+## Dawn summary (#70 A3)
 
-| 行                   | C の値      | 種類   |
-| -------------------- | ----------- | ------ |
-| 封をした夜           | `night` / 5 | 得た   |
-| 撃った回数           | `shots`     | 得た   |
-| 尾根で過ごした時間   | `hours`     | 払った |
-| 赤ゲージで撃った回数 | `red`       | 払った |
-| 確かめの失敗         | `failures`  | 払った |
+| Row | C value | Kind |
+| -- | -- | -- |
+| Nights sealed | `night` / 5 | gained |
+| Shots fired | `shots` | gained |
+| Time spent on the ridge | `hours` | paid |
+| Shots fired in the red | `red` | paid |
+| Failed checks | `failures` | paid |
 
-撃った回数は撃った操作の数で、人の数や粒子の経路の数ではない。`make smoke` の「seals cover the view」
-「no success layer when a heavy scene opens」「one success per seal」「the corner meter on night 1」「dawn sums up」が上を確かめる。
+Shots fired is the number of fire actions, not the number of people or particle paths. "seals cover the view",
+"no success layer when a heavy scene opens", "one success per seal", "the corner meter on night 1" and "dawn sums up" in `make smoke` check the above.
