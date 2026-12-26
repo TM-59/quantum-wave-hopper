@@ -4,7 +4,7 @@ LDLIBS  += -lm
 # The terminal mode of src/main.c is POSIX; the feature macro is set here because a name starting
 # with an underscore and a capital letter is reserved inside the program.
 POSIX   := -D_POSIX_C_SOURCE=200809L
-SRC     := src/wave.c src/svg.c src/render.c src/gif.c src/wave2d.c src/slits.c src/oscillator.c src/well.c src/zener.c
+SRC     := src/wave.c src/svg.c src/render.c src/gif.c src/wave2d.c src/slits.c src/oscillator.c src/well.c src/zener.c src/bloch.c
 EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4216
@@ -49,11 +49,15 @@ test_well: src/well.c tests/test_well.c src/well.h src/oscillator.h src/wave.h
 test_zener: src/zener.c tests/test_zener.c src/zener.h
 	$(CC) $(CFLAGS) -o $@ src/zener.c tests/test_zener.c $(LDLIBS)
 
-test: test_wave test_oscillator test_well test_zener test_gif test_observer test_resonance test_slits test_farside story_bench
+test_bloch: src/bloch.c tests/test_bloch.c src/bloch.h
+	$(CC) $(CFLAGS) -o $@ src/bloch.c tests/test_bloch.c $(LDLIBS)
+
+test: test_wave test_oscillator test_well test_zener test_bloch test_gif test_observer test_resonance test_slits test_farside story_bench
 	./test_wave
 	./test_oscillator
 	./test_well
 	./test_zener
+	./test_bloch
 	./test_gif
 	./test_observer
 	./test_resonance
@@ -112,7 +116,7 @@ plots: quantum-wave-hopper
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: src/wave.c src/observer.c src/resonance.c src/wave2d.c src/slits.c src/svg.c src/oscillator.c src/well.c src/zener.c tests/theory_figs.c src/oscillator.h src/well.h src/zener.h src/wave.h src/observer.h src/resonance.h src/wave2d.h src/slits.h src/svg.h
+theory_figs: src/wave.c src/observer.c src/resonance.c src/wave2d.c src/slits.c src/svg.c src/oscillator.c src/well.c src/zener.c src/bloch.c tests/theory_figs.c src/oscillator.h src/well.h src/zener.h src/bloch.h src/wave.h src/observer.h src/resonance.h src/wave2d.h src/slits.h src/svg.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 theory-figs: theory_figs
@@ -124,7 +128,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f quantum-wave-hopper test_wave test_oscillator test_well test_zener test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
+	rm -f quantum-wave-hopper test_wave test_oscillator test_well test_zener test_bloch test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -134,7 +138,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_wave test_oscillator test_well test_zener test_gif test_observer test_resonance test_slits test_farside story_bench
+TM_UNIT_BINS := test_wave test_oscillator test_well test_zener test_bloch test_gif test_observer test_resonance test_slits test_farside story_bench
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:

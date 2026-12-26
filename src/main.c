@@ -6,6 +6,7 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "bloch.h"
 #include "gif.h"
 #include "oscillator.h"
 #include "render.h"
@@ -744,6 +745,121 @@ static int sweep_view(void)
     }
 }
 
+#define BLOCH_COLS 80
+#define BLOCH_ROWS 8
+#define BLOCH_LEFT 10 /* sites shown to the left of the start; the swing goes to the right */
+
+/* A packet 6 sites wide at rest on a chain of 400 sites, hopping 1, force in hundredths. */
+static int bloch_start(BlochChain *chain, int tilt)
+{
+    const BlochSpec spec = {400, 1.0, tilt / 100.0};
+    return bloch_init(chain, &spec, (BlochPacket){6.0, 0.0});
+}
+
+/* One frame of the tilted-chain view: the probability on 80 sites as columns, a mark where the
+ * packet started, then the time in Bloch periods, the mean position beside the turning point
+ * 4 hop / force, and the probability of being back in the initial state. */
+static void bloch_frame(const BlochChain *chain, const char *eol)
+{
+    int first = chain->spec.sites / 2 - BLOCH_LEFT;
+    double top = cabs(chain->start[chain->spec.sites / 2]);
+    top *= top;
+    for (int r = BLOCH_ROWS; r >= 1; r--) {
+        char line[BLOCH_COLS + 1];
+        for (int c = 0; c < BLOCH_COLS; c++) {
+            double p = cabs(chain->psi[first + c]);
+            line[c] = p * p >= top * (r - 0.5) / BLOCH_ROWS ? '#' : ' ';
+        }
+        line[BLOCH_COLS] = '\0';
+        printf(" %s%s", line, eol);
+    }
+    char mark[BLOCH_COLS + 1];
+    memset(mark, '-', BLOCH_COLS);
+    mark[BLOCH_COLS] = '\0';
+    mark[BLOCH_LEFT] = '^';
+    printf(" %s%s", mark, eol);
+    double force = chain->spec.force;
+    if (force > 0.0) {
+        printf("force %.2f ->   t = %.2f Bloch periods (2 pi / force = %.1f)   position %+.2f of "
+               "%.1f%s",
+               force, chain->time * force / (2.0 * 3.14159265358979323846),
+               2.0 * 3.14159265358979323846 / force, bloch_position(chain),
+               4.0 * chain->spec.hop / force, eol);
+    } else {
+        printf("no force   t = %.1f   position %+.2f%s", chain->time, bloch_position(chain), eol);
+    }
+    printf("probability of being back in the initial state: %.4f%s", bloch_return(chain), eol);
+}
+
+/* Bloch oscillations (handbook S38): tilt a chain of sites and watch the packet swing out and
+ * come back. Without a terminal it prints the packet at the start, half a Bloch period in and
+ * after one period, for force 0.2. */
+static int bloch_view(void)
+{
+    static BlochChain chain;
+    int tilt = 20;
+    if (bloch_start(&chain, tilt) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        bloch_frame(&chain, "\n");
+        for (int half = 0; half < 2; half++) {
+            for (int n = 0; n < 1571; n++) {
+                (void)bloch_step(&chain, 0.01);
+            }
+            bloch_frame(&chain, "\n");
+        }
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int paused = 0;
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        int again = 0;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'p') {
+                paused = !paused;
+            }
+            if (c == 'r') {
+                again = 1;
+            }
+            if (c == 'w' && tilt < 50) {
+                tilt += 5;
+                again = 1;
+            }
+            if (c == 's' && tilt > 10) {
+                tilt -= 5;
+                again = 1;
+            }
+        }
+        if (again && bloch_start(&chain, tilt) != 0) {
+            return 1;
+        }
+        for (int n = 0; !paused && n < 20; n++) {
+            (void)bloch_step(&chain, 0.01);
+        }
+        (void)fputs("\033[H\033[J", stdout);
+        bloch_frame(&chain, "\033[K\n");
+        puts("w/s tilt more / less  r start again  p pause  q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -757,6 +873,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--slits") == 0) {
         return slits(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--bloch") == 0) {
+        return bloch_view();
     }
     if (argc > 1 && strcmp(argv[1], "--sweep") == 0) {
         return sweep_view();
