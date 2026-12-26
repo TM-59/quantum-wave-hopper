@@ -1,76 +1,76 @@
-# 初回の導入(B1〜B5)
+# First-time onboarding (B1 to B5)
 
-親 #35 の B(チュートリアル)のうち、観測所・物語「The Far Side」の最初の 1 回(#71〜#73)。
-導入の札(観測所の図の右上、夜の帯の下)は 1 つの操作を指で指し、その操作の結果を C が報告するまで待つ。
-札は何も押さず、C の値(波動関数・確率・計数器・電池・時間)を変えない。読んだ・飛ばした導入は、このタブの間だけ覚える(保存しない)。
-札の言葉は `web/lessons.mjs`(英日)、札は `web/coach.mjs` の `createCoach`。
+Part B (tutorial) of parent #35: the first time through the observatory and the story "The Far Side" (#71 to #73).
+The onboarding card (top right of the observatory chart, below the night bar) points at one control and waits until C reports the result of that control.
+The card presses nothing and does not change the C values (wave function, probabilities, counters, battery, time). Read and skipped onboardings are remembered only for this tab (not saved).
+The card's words are in `web/lessons.mjs` (English and Japanese), and the card is `createCoach` in `web/coach.mjs`.
 
-## 段と、進んだと見なす C の値
+## Steps, and the C value that counts as progress
 
-| 導入       | 段  | 指す操作                   | 進む条件(C の値・この面の入力)                               |
-| ---------- | --- | -------------------------- | ------------------------------------------------------------ |
-| 観測所 #71 | 1/5 | Barrier height V(W / S)    | 自分で障壁を動かした(手動の障壁、`mode` = 0)                 |
-|            | 2/5 | Launch(Space)              | `time` > 0                                                   |
-|            | 3/5 | Pause(P)                   | 一時停止で `time` > 0、まだ分かれていない(`done` = 0)        |
-|            | 4/5 | 観測所の図                 | 分かれた(`done` = 1)。Hop は密度の最大点の飾りと書く         |
-|            | 5/5 | Exactly half               | `mode` = 2(決まった条件からやり直した)                       |
-| 物語 #72   | 1/4 | 場面の答え                 | 場面が閉じた(`scene` < 0)。選ぶのは自分                      |
-|            | 2/4 | ダイヤル(Barrier height V) | 自分でダイヤルを回した                                       |
-|            | 3/4 | 撃つ                       | `shots` ≥ 1                                                  |
-|            | 4/4 | 封                         | 封の結果が出た(`loud`・`failures`・`banner` = まだ・`scene`) |
+| Onboarding | Step | Control pointed at | Condition to move on (C value, input on this screen) |
+| -- | -- | -- | -- |
+| Observatory #71 | 1/5 | Barrier height V (W / S) | moved the barrier yourself (manual barrier, `mode` = 0) |
+| | 2/5 | Launch (Space) | `time` > 0 |
+| | 3/5 | Pause (P) | paused with `time` > 0, not yet split (`done` = 0) |
+| | 4/5 | the observatory chart | split (`done` = 1). It says Hop is a decoration at the density maximum |
+| | 5/5 | Exactly half | `mode` = 2 (restarted from the fixed condition) |
+| Story #72 | 1/4 | the scene's answer | the scene closed (`scene` < 0). You choose |
+| | 2/4 | the dial (Barrier height V) | turned the dial yourself |
+| | 3/4 | fire | `shots` ≥ 1 |
+| | 4/4 | seal | the seal result came out (`loud`, `failures`, `banner` = not yet, `scene`) |
 
-単位は ħ = m = 1(エネルギーと長さ)。物語ではソルバの割合を見せず、見えるのは計数器の数だけ(札もそれを書く)。
+Units are ħ = m = 1 (energy and length). The story never shows the solver's fraction; only the counter is visible (and the card says so).
 
-## 新しい仕組みが初めて出た時(物語、#73)
+## The first time a new mechanic appears (story, #73)
 
-青い枠の短い札を 6 秒出す。1 回だけ(このタブの間)。
+A short card with a blue frame shows for 6 s, once (for this tab).
 
-| 仕組み             | 合図(C の値)                   | 札の言葉の要点                       |
-| ------------------ | ------------------------------ | ------------------------------------ |
-| 電池が赤           | `power` < `redLine`(2 発)      | いま撃つと「赤で撃った」に数える     |
-| アグネスの二度読み | `banner` = FB_NOT_YET          | もっと撃つこと。失敗ではない         |
-| 電池切れ           | `banner` = FB_BLACKOUT・FB_SUN | 夜は待ち、時間が増える。失敗ではない |
-| 検査の不合格       | `failures` > 0                 | 失敗に数えるが、夜は続く             |
+| Mechanic | Signal (C value) | Gist of the card |
+| -- | -- | -- |
+| Battery in the red | `power` < `redLine` (2 shots) | firing now counts as "fired in the red" |
+| Agnes's second reading | `banner` = FB_NOT_YET | fire more. Not a failure |
+| Battery dead | `banner` = FB_BLACKOUT, FB_SUN | the night waits and the time grows. Not a failure |
+| Failed inspection | `failures` > 0 | counts as a failure, but the night goes on |
 
-## 二重障壁と二重スリット(B4 #74)
+## Double barrier and double slit (B4 #74)
 
-札は各図の右上(`web/labcoach.mjs`、札 `rs-coach`・`sl-coach`)。図(`#rs-scene`・`#sl-wave`)の半分が画面に入った時に始まる。
-進む条件は C の snapshot(`window.rsView.snapshot`・`window.slView.snapshot`)と、この面の自分の入力だけ。札は送らず、止めず、C の値を変えない。
+The cards sit at the top right of each chart (`web/labcoach.mjs`, cards `rs-coach` and `sl-coach`). They start when half of the chart (`#rs-scene`, `#sl-wave`) is on screen.
+The conditions use only the C snapshot (`window.rsView.snapshot`, `window.slView.snapshot`) and your own input on this screen. The cards never send, never stop, and never change the C values.
 
-| 導入             | 段  | 指す操作                               | 進む条件(C の値・この面の入力)                                                  |
-| ---------------- | --- | -------------------------------------- | -------------------------------------------------------------------------------- |
-| 二重障壁         | 1/4 | Packet energy E(または Resonance 1・2) | 自分でエネルギーを動かした・共鳴のボタンを押した                                 |
-|                  | 2/4 | Send a packet at E                     | `mode` = 0 で `time` > 0                                                         |
-|                  | 3/4 | Hold the run                           | `mode` = 0 で止まっている(`paused`)かつ `time` > 0(共鳴から外れた走りは止める前に終わることがあり、終わった走りも止まった扱い) |
-|                  | 4/4 | 透過の曲線(`#rs-curve`)                | `done` = 1 で `runs` に 1 回載った。THROUGH = 測った値、点線 = この波束(σ = 20)の理論、実線 = 平面波 T(E) |
-| 二重スリット     | 1/5 | Slit separation d(または λ・a)         | 自分でスライダーを動かした                                                       |
-|                  | 2/5 | Send the wave                          | `time` > 0                                                                       |
-|                  | 3/5 | Hold the run                           | 止まっていて `time` > 0、または `done` = 1                                       |
-|                  | 4/5 | 遠方スクリーン(`#sl-screen`)           | `done` = 1(波から計算した明るさが Fraunhofer と並ぶ)                             |
-|                  | 5/5 | 粒子(`#sl-particles`)                  | `particles` ≥ 20(C の seed つき計数器の着地。粒子は波へ戻らない)                 |
+| Onboarding | Step | Control pointed at | Condition to move on (C value, input on this screen) |
+| -- | -- | -- | -- |
+| Double barrier | 1/4 | Packet energy E (or Resonance 1, 2) | moved the energy yourself or pressed a resonance button |
+| | 2/4 | Send a packet at E | `time` > 0 with `mode` = 0 |
+| | 3/4 | Hold the run | stopped (`paused`) with `mode` = 0 and `time` > 0 (an off-resonance run may finish before it is stopped, and a finished run also counts as stopped) |
+| | 4/4 | the transmission curve (`#rs-curve`) | `done` = 1 and one entry added to `runs`. THROUGH = the measured value, dotted = the theory for this packet (σ = 20), solid = the plane-wave T(E) |
+| Double slit | 1/5 | Slit separation d (or λ, a) | moved a slider yourself |
+| | 2/5 | Send the wave | `time` > 0 |
+| | 3/5 | Hold the run | stopped with `time` > 0, or `done` = 1 |
+| | 4/5 | the far screen (`#sl-screen`) | `done` = 1 (the brightness computed from the wave sits next to Fraunhofer) |
+| | 5/5 | particles (`#sl-particles`) | `particles` ≥ 20 (landings from C's seeded counter; particles never go back into the wave) |
 
-計算の区別: 二重障壁の理論は転送行列(C)、実測は格子 11,000 点の時間発展(C)。二重スリットの図は 2D の波(C が塗る画像)、
-画面は波の横運動量から計算した明るさ、粒子はその明るさから引いた着地点で、ソルバへ戻さない。単位はどちらも ħ = m = 1。
+What is computed where: the double barrier's theory is the transfer matrix (C), and the measurement is the time evolution on a grid of 11,000 points (C). The double slit chart is the 2D wave (an image painted by C),
+the screen is the brightness computed from the wave's transverse momentum, and the particles are landing points drawn from that brightness, never fed back to the solver. Units are ħ = m = 1 in both.
 
-## 遊び方の頁と再練習(B5 #75)
+## How-to page and practising again (B5 #75)
 
-観測所の Hop の案内の下の「? How to play / 遊び方」が開く頁(`web/howto.mjs`、`<dialog id="howto">`)。
+The page opened by "? How to play" below Hop's guide in the observatory (`web/howto.mjs`, `<dialog id="howto">`).
 
-| 状態         | 頁の表示                                                  | 先へ進めるか                                                       |
-| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------ |
-| 初回         | 4 つの導入(観測所・物語・二重障壁・二重スリット)の全段と「まだ読んでいない」 | 札はそれぞれの場所で始まる                                         |
-| 既読         | 最後まで進めた・飛ばした導入は「このタブで読んだ」        | 札は出ない。頁でいつでも段を読み返せる                             |
-| スキップ     | 札の「Skip / 飛ばす」でその導入を読んだことにする         | すぐ普段の操作に戻る                                               |
-| 再練習       | 「Practise again / もう一度練習」で既読の印だけを消し、頁を閉じて札の場所へ移る | 札がもう一度 1/n から。走り・ダイヤル・夜・C の値は変えない         |
+| State | What the page shows | Can you go on |
+| -- | -- | -- |
+| First time | every step of the 4 onboardings (observatory, story, double barrier, double slit) and "not read yet" | each card starts at its own place |
+| Read | onboardings finished or skipped show "read in this tab" | no card appears. The steps can be reread on the page at any time |
+| Skip | "Skip" on a card marks that onboarding as read | back to normal play at once |
+| Practise again | "Practise again" clears only the read mark, closes the page and moves to the card's place | the card starts again from 1/n. Runs, dials, nights and C values do not change |
 
-- 既読は札ごとの `Set`(このタブの間だけ)。新しいタブ・読み込み直しでは全部「まだ読んでいない」(保存しない)。
-- 再練習は `forget(name)` だけを呼ぶ。物語の進行(夜・封・計数器)と物理の配列は再練習の前後で同じ(smoke が snapshot の一致を確かめる)。
+- "Read" is a `Set` per card (only for this tab). A new tab or a reload shows everything as "not read yet" (not saved).
+- Practising again only calls `forget(name)`. The story's progress (nights, seals, counters) and the physics arrays are the same before and after (smoke checks that the snapshots match).
 
-## 飛ばす・既読
+## Skip and read
 
-- 札の「Skip / 飛ばす」で、その導入を読んだことにする。
-- 新しいタブ・読み込み直しでは最初から(保存しない)。
-- `make smoke` の walkThrough が、実入力(目盛り・クリック)で全段を通し、札だけでは発射しないこと、
-  障壁とダイヤルが入力のままであること、二度読みの初出の札、新しいタブ、飛ばすを確かめる。
-- labWalkThrough(#74)が二重障壁と二重スリットの全段を実入力で通し、図が見える前は札が出ないこと・日本語の札・飛ばすを、
-  howToPlay(#75)が頁の一覧・既読の印・再練習で C の値が変わらないこと・日本語の頁を確かめる。
+- "Skip" on a card marks that onboarding as read.
+- A new tab or a reload starts from the beginning (not saved).
+- walkThrough in `make smoke` goes through every step with real input (scale, clicks) and checks that the card alone never fires,
+  that the barrier and the dial stay as you set them, the first card for the second reading, a new tab and skip.
+- labWalkThrough (#74) goes through every step of the double barrier and double slit with real input and checks that no card appears before the chart is visible, the Japanese cards and skip;
+  howToPlay (#75) checks the page list, the read marks, that practising again does not change the C values, and the Japanese page.

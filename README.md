@@ -1,13 +1,10 @@
 # quantum-wave-hopper
 
 Steer a quantum wave packet at a potential barrier and tune how much tunnels through. A C11 solver for the 1D time-dependent Schrödinger equation (Crank–Nicolson, unitary) with a terminal view.
-(C言語の1次元シュレーディンガー方程式ソルバ。障壁の位置と高さを操作して、トンネル透過率を確かめます。)
 
 ![demo](docs/demo.gif)
 
 **Theory handbook**: [docs/theory/](docs/theory/README.md) — 34 statements (the Schrödinger equation, the Gaussian packet, group velocity on a grid, the probability current, barrier transmission and tunnelling, the Crank–Nicolson scheme and its unitarity, the tridiagonal solve, accuracy, the hard walls, the program's rules, the rules of the story layer, and two barriers: transfer matrices, resonant tunnelling, the Breit–Wigner line and the lifetime ħ/Γ; and two dimensions: the alternating-direction Crank–Nicolson step, the far screen and Fraunhofer, the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
-
-(理論の手引き: 式・前提・導出・実装箇所・検査を、全項目に図つきで説明します。)
 
 ## Browser observatory
 
@@ -25,8 +22,6 @@ The same C solver, compiled to WebAssembly, drives a browser view: place and rai
 ## The story: The Far Side
 
 Five nights on a ridge before the power line is cut. Agnes, the observatory's last keeper, asks Hop for five calibrations of the Wall: each night a barrier height whose far-side share lands inside the band she names. Turn the dial, **fire** shots of single particles at the barrier (the counter clicks for each one found on the far side), and **seal** a setting. Every particle goes through with exactly the probability the solver computes for that height; the story never changes it, it only changes how many particles a shot sends, the battery, the hours and whether anyone reads the counter twice. A seal outside the band fails the check. Seven scenes, two choices, two endings, English and Japanese (the button in the top bar).
-
-(物語「向こう側」: 送電線が切られるまでの五つの夜。毎晩、アグネスが言う割合だけを通す障壁の高さを探し、粒子を撃って数え、封をする。粒子が向こう側に現れる確率はソルバの値そのもので、物語はそれを変えない。)
 
 | Dusk | A night: one shot of 60 particles | The letter |
 |---|---|---|
@@ -47,8 +42,6 @@ The painted backdrop and Hop, the observatory's small robot guide, are original 
 ## Two barriers: resonant tunnelling
 
 Below the observatory a second experiment puts two barriers (height 1, width 1, four apart) in the packet's way. One of them alone passes about a third of a wave of energy 0.3; the pair passes 3 %. But at two energies, **E₁ = 0.158** and **E₂ = 0.638**, the wave runs back and forth between the walls in step and the pair passes everything (T = 1 to 15 digits). Pick an energy with the slider or tune to a resonance and send a packet (σ = 20); the close-up shows the probability piling up between the walls and the chart shows each run on the line T(E). "Release a wave from the well" puts a standing wave between the barriers and times its escape: it decays as exp(−Γ₁t) with the width Γ₁ = 0.0173 of the first line, a lifetime ħ/Γ₁ = 58.
-
-(二重障壁: 二つの壁の間で波がちょうど往復すると全部通り抜ける共鳴トンネル。共鳴の幅 Γ と、壁の間に置いた波が漏れ出す寿命 ħ/Γ が一致することを、時間発展で確かめます。)
 
 | On resonance: the gap fills | The run complete | Released from the well |
 |---|---|---|
