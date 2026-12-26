@@ -12,6 +12,7 @@
 #include "slits.h"
 #include "svg.h"
 #include "wave.h"
+#include "well.h"
 
 #define GRID 3900
 #define DX 0.1
@@ -538,6 +539,108 @@ static int oscillator_view(void)
     }
 }
 
+#define WELL_ROWS 16
+#define WELL_COLS 60
+
+/* One frame of the well view: the well (walls |, floor =) and its bound states as lines at
+ * their energies, from the grid Hamiltonian; energies run from -depth (bottom) to 0 (top). */
+static void well_frame(WellSpec well, const char *eol)
+{
+    Grid grid = {4001, -10.0 + 0.0025, 0.005, 0.0};
+    double levels[16];
+    int count = well_count(grid, well);
+    if (count < 1) {
+        return;
+    }
+    count = count > 16 ? 16 : count;
+    if (well_levels(grid, well, (LevelsOut){count, levels}) != 0) {
+        return;
+    }
+    int left = WELL_COLS / 2 - (int)lround(10.0 * well.half_width);
+    int right = WELL_COLS / 2 + (int)lround(10.0 * well.half_width);
+    for (int r = 0; r <= WELL_ROWS; r++) {
+        double top = -well.depth * r / WELL_ROWS, bottom = -well.depth * (r + 1) / WELL_ROWS;
+        int level = -1;
+        for (int k = 0; k < count; k++) {
+            if (levels[k] <= top && levels[k] > bottom) {
+                level = k;
+            }
+        }
+        char line[WELL_COLS + 1];
+        for (int c = 0; c < WELL_COLS; c++) {
+            char ch = ' ';
+            if (r == 0 && (c < left || c > right)) {
+                ch = '_';
+            } else if (c == left || c == right) {
+                ch = '|';
+            } else if (r == WELL_ROWS && c > left && c < right) {
+                ch = '=';
+            } else if (level >= 0 && c > left && c < right) {
+                ch = '-';
+            }
+            line[c] = ch;
+        }
+        line[WELL_COLS] = '\0';
+        if (level >= 0) {
+            printf(" %s E%d = %8.4f%s", line, level, levels[level], eol);
+        } else {
+            printf(" %s%s", line, eol);
+        }
+    }
+    double z0 = well.half_width * sqrt(2.0 * well.depth);
+    printf("depth %.1f  half width %.1f  z0 %.3f  bound states %d (ceil(2 z0 / pi) = %d)%s",
+           well.depth, well.half_width, z0, well_count(grid, well),
+           (int)ceil(2.0 * z0 / 3.14159265358979323846), eol);
+}
+
+/* The finite square well (handbook S36): change its depth and width and watch bound states
+ * appear. Without a terminal it prints the well of depth 30 and half width 1 once. */
+static int well_view(void)
+{
+    if (!isatty(STDIN_FILENO)) {
+        well_frame((WellSpec){30.0, 1.0}, "\n");
+        return 0;
+    }
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return 1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    int depth = 30, width = 10; /* depth in units, half width in tenths */
+    struct timespec tick = {0, 50 * 1000000L};
+    for (;;) {
+        char c;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' && depth < 80) {
+                depth += 2;
+            }
+            if (c == 's' && depth > 2) {
+                depth -= 2;
+            }
+            if (c == 'a' && width < 25) {
+                width++;
+            }
+            if (c == 'z' && width > 3) {
+                width--;
+            }
+        }
+        (void)fputs("\033[H\033[J", stdout);
+        well_frame((WellSpec){depth, width / 10.0}, "\033[K\n");
+        puts("w/s deeper / shallower  a/z wider / narrower  q quit\033[K");
+        (void)fflush(stdout);
+        nanosleep(&tick, NULL);
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -551,6 +654,9 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--slits") == 0) {
         return slits(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--well") == 0) {
+        return well_view();
     }
     if (argc > 1 && strcmp(argv[1], "--oscillator") == 0) {
         return oscillator_view();
