@@ -16,6 +16,8 @@ Why the program is correct, from the repository alone: every law, formula and nu
 6. [Two dimensions: the double slit](06-double-slit.md) — the alternating-direction Crank–Nicolson step and its unitarity and order, free 2D packets, the far screen and Fraunhofer, one slit and the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers, the third experiment on screen
 7. [The harmonic oscillator](07-oscillator.md) — the ladder of levels ω(n + ½) by Sturm bisection, the coherent state that swings with the classical particle without spreading, the kick
 8. [The finite square well](08-finite-well.md) — bound states as the roots of z tan z and −z cot z against √(z₀² − z²), how many a well holds, the grid's levels by Sturm bisection
+9. [Sweeping through a crossing: the Landau–Zener transition](09-landau-zener.md) — two coupled levels swept at a constant rate, the jump probability exp(−2πΔ²/ħv), following the level against jumping the gap
+10. [Tilting a lattice: Bloch oscillations](10-bloch.md) — a particle hopping along a chain under a constant force: the return after the Bloch period h/(Fa), the swing 4J/F, running away without the force
 
 ## How the pieces depend on each other
 
@@ -71,6 +73,9 @@ flowchart TD
     S33 --> S34
     S10 --> S35["S35 oscillator levels, coherent state"]
     S35 --> S36["S36 finite square well"]
+    S01 --> S37["S37 Landau–Zener transition"]
+    S07 --> S38["S38 Bloch oscillations"]
+    S08 --> S38
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -113,6 +118,8 @@ flowchart TD
 | S34 | The double-slit experiment on screen | [6](06-double-slit.md) | `figures/sl-demo.svg`, mermaid | `src/slits.c#sl_reset`, `src/slits.c#sl_controls`, `src/slits.c#sl_launch`, `src/slits.c#sl_step`, `src/slits.c#sl_value`, `src/slits.c#sl_image`, `src/slits.c#sl_screen`, `src/slits.c#sl_screen_theory`, `src/slits.c#sl_screen_ideal`, `src/main.c#slits` | `tests/test_slits.c#test_controls`, `tests/test_slits.c#test_double_slit` |
 | S35 | Oscillator levels $\omega(n + \tfrac12)$; the coherent state follows the classical orbit | [7](07-oscillator.md) | `figures/oscillator-levels.svg`, `figures/oscillator-coherent.svg` | `src/oscillator.c#oscillator_levels`, `src/oscillator.c#oscillator_set_well`, `src/oscillator.c#oscillator_coherent`, `src/oscillator.c#oscillator_kick` | `tests/test_oscillator.c#test_levels_are_equally_spaced`, `tests/test_oscillator.c#test_coherent_state_follows_the_classical_orbit`, `tests/test_oscillator.c#test_kick_makes_the_moving_coherent_state`, `tests/theory_figs.c#osc-centre` |
 | S36 | Finite well: $z\tan z$, $-z\cot z = \sqrt{z_0^2 - z^2}$; $\lceil 2z_0/\pi\rceil$ bound states | [8](08-finite-well.md) | `figures/well-roots.svg`, `figures/well-count.svg` | `src/well.c#well_levels`, `src/well.c#well_count` | `tests/test_well.c#test_levels_are_the_roots`, `tests/test_well.c#test_number_of_states`, `tests/theory_figs.c#well-e4-30` |
+| S37 | Landau–Zener: jump probability $e^{-2\pi\Delta^2/\hbar v}$ | [9](09-landau-zener.md) | `figures/zener-probability.svg`, `figures/zener-passage.svg`, `figures/zener-levels.svg` | `src/zener.c#zener_lower`, `src/zener.c#zener_advance`, `src/zener.c#zener_upper`, `src/zener.c#zener_norm`, `src/zener.c#zener_sweep` | `tests/test_zener.c#test_jump_probability_follows_the_formula`, `tests/test_zener.c#test_only_the_ratio_matters`, `tests/test_zener.c#test_slow_follows_fast_jumps`, `tests/test_zener.c#test_norm_is_kept`, `tests/test_zener.c#test_levels_are_stationary`, `tests/test_zener.c#test_rejects_bad_input`, `tests/theory_figs.c#zener-worst` |
+| S38 | Bloch oscillations: period $h/(Fa)$, swing $4J/F$ | [10](10-bloch.md) | `figures/bloch-swing.svg`, `figures/bloch-period.svg`, `figures/bloch-return.svg` | `src/bloch.c#bloch_init`, `src/bloch.c#bloch_step`, `src/bloch.c#bloch_position`, `src/bloch.c#bloch_norm`, `src/bloch.c#bloch_return` | `tests/test_bloch.c#test_period_is_h_over_force`, `tests/test_bloch.c#test_swing_is_four_hops_over_force`, `tests/test_bloch.c#test_without_force_it_runs_away`, `tests/test_bloch.c#test_norm_is_kept`, `tests/test_bloch.c#test_rejects_bad_input`, `tests/theory_figs.c#bloch-period-0.2` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S03, S04, S08, S09, S11, S13 and S33 are covered only that way (S30 partly); turning them into assertions is a follow-up.
 
@@ -132,6 +139,6 @@ What the measurements made visible (none of it is changed here):
 
 ## Reading the source against this table
 
-Functions reviewed for this handbook: every declaration in `src/wave.h`, `src/observer.h`, `src/resonance.h`, `src/wave2d.h`, `src/slits.h`, `src/oscillator.h`, `src/well.h`, `src/farside.h`, `src/render.h`, `src/svg.h` and `src/gif.h`; the static helpers `h_psi` in `src/wave.c`, `count_below` in `src/oscillator.c`, `valid` and `count_below` in `src/well.c` and `region` in `src/observer.c`; `headless` in `src/main.c`.
+Functions reviewed for this handbook: every declaration in `src/wave.h`, `src/observer.h`, `src/resonance.h`, `src/wave2d.h`, `src/slits.h`, `src/oscillator.h`, `src/well.h`, `src/zener.h`, `src/bloch.h`, `src/farside.h`, `src/render.h`, `src/svg.h` and `src/gif.h`; the static helpers `h_psi` in `src/wave.c`, `count_below` in `src/oscillator.c`, `valid` and `count_below` in `src/well.c`, `valid` and `mixing` in `src/zener.c`, `weight` in `src/bloch.c` and `region` in `src/observer.c`; `headless`, `sweep_frame`, `sweep_view`, `bloch_start`, `bloch_frame` and `bloch_view` in `src/main.c` (the sweep view only calls the `zener_*` functions, the tilted-chain view the `bloch_*` ones).
 
 The solver and the program are unchanged by this handbook: it adds `tests/theory_figs.c`, `scripts/theory_check.py`, two Makefile targets and these pages. Page 4 was added with the story layer (`src/farside.c`), which leaves the solver unchanged too. Page 5 was added with the two-barrier experiment: it adds functions to `src/wave.c` and the adapter `src/resonance.c`, and leaves the existing functions, outputs and figures byte for byte unchanged. Page 6 was added with the double slit: a separate 2D solver `src/wave2d.c` and the adapter `src/slits.c`; the 1D solver, its outputs and the earlier figures are unchanged byte for byte.

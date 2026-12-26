@@ -2,6 +2,7 @@
  * (docs/theory/figures/values.md). Run with `make theory-figs`. Each figure is produced by the
  * same solver (src/wave.c) and browser adapter (src/observer.c) the program uses; nothing here
  * changes them. */
+#include "../src/bloch.h"
 #include "../src/observer.h"
 #include "../src/oscillator.h"
 #include "../src/resonance.h"
@@ -10,6 +11,7 @@
 #include "../src/wave.h"
 #include "../src/wave2d.h"
 #include "../src/well.h"
+#include "../src/zener.h"
 
 #include <complex.h>
 #include <math.h>
@@ -1684,6 +1686,203 @@ static void fig_well(void)
           well_count(grid, (WellSpec){60.0, 1.0}), 7.0);
 }
 
+/* The Landau-Zener formula for the jump probability. */
+static double zener_formula(const ZenerSpec *spec)
+{
+    return exp(-2.0 * PI * spec->gap * spec->gap / spec->rate);
+}
+
+static void fig_zener(void)
+{
+    const double reach = 200.0;
+    const int steps = 80000;
+    int n = 0;
+    for (int i = 1; i <= 110; i++, n++) {
+        const ZenerSpec spec = {1.0, 1.0 / (0.02 * i)};
+        xs[n] = (float)(0.02 * i);
+        ya[n] = (float)log10(zener_sweep(&spec, reach, steps));
+        yb[n] = (float)log10(zener_formula(&spec));
+    }
+    Series sp[] = {{"integrated sweep", ya, "#1f77b4"}, {"exp(-2 pi g^2 / v)", yb, "#d62728"}};
+    plot("zener-probability.svg", "Probability of jumping the gap (gap g, sweep rate v)", "g^2 / v",
+         "log10 jump probability", n, sp, 2);
+    const ZenerSpec cases[] = {{1.0, 1.0},  {1.0, 2.0},   {1.0, 5.0}, {1.0, 10.0},
+                               {1.0, 20.0}, {1.0, 100.0}, {0.5, 3.0}, {2.0, 3.0}};
+    double worst = 0.0;
+    for (int i = 0; i < 8; i++) {
+        worst = fmax(worst, fabs(zener_sweep(&cases[i], reach * cases[i].gap, steps) -
+                                 zener_formula(&cases[i])));
+    }
+    value("zener-p-1", "jump probability, gap 1, rate 1 (theory exp(-2 pi))",
+          zener_sweep(&cases[0], reach, steps), zener_formula(&cases[0]));
+    value("zener-p-2", "the same at rate 2 (theory exp(-pi))", zener_sweep(&cases[1], reach, steps),
+          zener_formula(&cases[1]));
+    value("zener-p-10", "the same at rate 10 (theory exp(-pi / 5))",
+          zener_sweep(&cases[3], reach, steps), zener_formula(&cases[3]));
+    value("zener-p-100", "the same at rate 100 (theory exp(-pi / 50))",
+          zener_sweep(&cases[5], reach, steps), zener_formula(&cases[5]));
+    value("zener-worst",
+          "largest abs(jump probability - formula) over the eight sweeps of the test (limit 1e-4)",
+          worst, 0.0);
+    const ZenerSpec base = {1.0, 3.0}, doubled = {2.0, 12.0}, slow = {1.0, 0.2};
+    value("zener-ratio", "jump probability at gap 2, rate 12 (theory: the same at gap 1, rate 3)",
+          zener_sweep(&doubled, 2.0 * reach, steps), zener_sweep(&base, reach, steps));
+    value("zener-slow", "jump probability at rate 0.2 (theory exp(-10 pi), limit 1e-6)",
+          zener_sweep(&slow, reach, steps), 0.0);
+    value("zener-reach-50",
+          "abs(jump probability - formula) at rate 10 when the sweep ends 50 gaps apart, not 200",
+          fabs(zener_sweep(&cases[3], 50.0, steps) - zener_formula(&cases[3])), 0.0);
+
+    const double rates[2] = {2.0, 10.0};
+    float *ys[2] = {ya, yb};
+    double norm_error = 0.0;
+    for (int m = 0; m < 2; m++) {
+        const ZenerSpec spec = {1.0, rates[m]};
+        ZenerState s;
+        double now = -reach / rates[m];
+        (void)zener_lower(&spec, now, &s);
+        n = 0;
+        for (int i = 0; i <= 320; i++, n++) {
+            double to = (-40.0 + 0.25 * i) / rates[m];
+            (void)zener_advance(&spec, (ZenerSpan){now, to, i == 0 ? 40000 : 200}, &s);
+            now = to;
+            xs[n] = (float)(rates[m] * now);
+            ys[m][n] = (float)zener_upper(&spec, now, &s);
+        }
+        norm_error = fmax(norm_error, fabs(zener_norm(&s) - 1.0));
+    }
+    Series st[] = {{"rate 2", ya, "#1f77b4"}, {"rate 10", yb, "#ff7f0e"}};
+    plot("zener-passage.svg", "Weight on the upper level during the sweep (gap 1)",
+         "distance between the uncoupled energies, v t", "weight on the upper level", n, st, 2);
+    value("zener-norm",
+          "abs(total probability - 1) after the two sweeps of the figure (limit 1e-12)", norm_error,
+          0.0);
+
+    n = 0;
+    for (int i = 0; i <= 90; i++, n++) {
+        double vt = -3.0 + 0.1 * i;
+        xs[n] = (float)vt;
+        ya[n] = (float)hypot(0.5 * vt, 1.0);
+        yb[n] = (float)-hypot(0.5 * vt, 1.0);
+        yc[n] = (float)(0.5 * vt);
+    }
+    Series sl[] = {{"upper level", ya, "#1f77b4"},
+                   {"lower level", yb, "#ff7f0e"},
+                   {"uncoupled state 0", yc, "#7f7f7f"}};
+    plot("zener-levels.svg", "The avoided crossing (gap 1): the levels never meet",
+         "distance between the uncoupled energies, v t", "energy", n, sl, 3);
+}
+
+/* One run of a packet 6 sites wide on the tilted chain: the time of its first return to the
+ * initial state and the probability then, and its farthest mean position. */
+typedef struct {
+    double period;
+    double returned;
+    double farthest;
+    double norm;
+} BlochRun;
+
+static BlochRun bloch_run(const BlochSpec *spec, double dt)
+{
+    static BlochChain chain;
+    BlochRun out = {0.0, 0.0, 0.0, 0.0};
+    if (bloch_init(&chain, spec, (BlochPacket){6.0, 0.0}) != 0) {
+        (void)fprintf(stderr, "bloch setup failed\n");
+        exit(1);
+    }
+    double period = 2.0 * PI / spec->force, before = 0.0, last = 0.0;
+    int steps = (int)(1.2 * period / dt);
+    for (int n = 1; n <= steps; n++) {
+        (void)bloch_step(&chain, dt);
+        double now = bloch_return(&chain);
+        out.farthest = fmax(out.farthest, bloch_position(&chain));
+        out.norm = fmax(out.norm, fabs(bloch_norm(&chain) - 1.0));
+        if (n > (int)(0.8 * period / dt) && last > before && last > now && last > out.returned) {
+            out.returned = last;
+            out.period = chain.time - dt + 0.5 * dt * (before - now) / (before - 2.0 * last + now);
+        }
+        before = last;
+        last = now;
+    }
+    return out;
+}
+
+static void fig_bloch(void)
+{
+    static BlochChain chains[3];
+    const double forces[3] = {0.1, 0.2, 0.4}, dt = 0.01;
+    float *ys[3] = {ya, yb, yc};
+    static float back[MAXN];
+    int n = 0;
+    for (int m = 0; m < 3; m++) {
+        const BlochSpec spec = {400, 1.0, forces[m]};
+        (void)bloch_init(&chains[m], &spec, (BlochPacket){6.0, 0.0});
+    }
+    for (int i = 0; i <= 350; i++, n++) {
+        xs[n] = (float)chains[0].time;
+        for (int m = 0; m < 3; m++) {
+            ys[m][n] = (float)bloch_position(&chains[m]);
+        }
+        back[n] = (float)bloch_return(&chains[1]);
+        for (int m = 0; m < 3; m++) {
+            for (int k = 0; k < 20; k++) {
+                (void)bloch_step(&chains[m], dt);
+            }
+        }
+    }
+    Series sw[] = {
+        {"force 0.1", ya, "#1f77b4"}, {"force 0.2", yb, "#ff7f0e"}, {"force 0.4", yc, "#2ca02c"}};
+    plot("bloch-swing.svg", "Mean position of the packet on the tilted chain (hop 1)", "time",
+         "sites from the start", n, sw, 3);
+    Series sr[] = {{"force 0.2", back, "#1f77b4"}};
+    plot("bloch-return.svg", "Probability of being in the initial state (2 pi / F = 31.4)", "time",
+         "probability", n, sr, 1);
+
+    const double tilts[8] = {0.5, 0.4, 0.32, 0.25, 0.2, 0.16, 0.125, 0.1};
+    n = 0;
+    for (int i = 0; i < 8; i++, n++) {
+        const BlochSpec one = {400, 1.0, tilts[i]}, two = {400, 2.0, tilts[i]};
+        xs[n] = (float)(1.0 / tilts[i]);
+        ya[n] = (float)bloch_run(&one, dt).period;
+        yb[n] = (float)(2.0 * PI / tilts[i]);
+        yc[n] = (float)bloch_run(&two, dt).period;
+    }
+    Series sp[] = {{"hop 1", ya, "#1f77b4"}, {"2 pi / F", yb, "#d62728"}, {"hop 2", yc, "#2ca02c"}};
+    plot("bloch-period.svg", "Time of the first return against 1 / force", "1 / F", "period", n, sp,
+         3);
+
+    const BlochSpec weak = {400, 1.0, 0.1}, mid = {400, 1.0, 0.2}, strong = {400, 1.0, 0.4};
+    const BlochSpec wide = {400, 2.0, 0.2}, still = {400, 1.0, 0.0};
+    BlochRun r = bloch_run(&mid, dt);
+    value("bloch-period-0.1", "time of the first return, force 0.1, hop 1 (theory 2 pi / F)",
+          bloch_run(&weak, dt).period, 2.0 * PI / 0.1);
+    value("bloch-period-0.2", "the same at force 0.2", r.period, 2.0 * PI / 0.2);
+    value("bloch-period-0.4", "the same at force 0.4", bloch_run(&strong, dt).period,
+          2.0 * PI / 0.4);
+    value("bloch-period-hop2", "the same at force 0.2 with hop 2 (theory: no change)",
+          bloch_run(&wide, dt).period, 2.0 * PI / 0.2);
+    value("bloch-period-dt", "the same at force 0.2, hop 1 with the time step doubled to 0.02",
+          bloch_run(&mid, 2.0 * dt).period, 2.0 * PI / 0.2);
+    value("bloch-return",
+          "probability of being in the initial state at the first return, force 0.2 (theory 1)",
+          r.returned, 1.0);
+    value("bloch-swing",
+          "farthest mean position, force 0.2, hop 1 (theory 4 J / F exp(-1 / (8 sigma^2)))",
+          r.farthest, 4.0 / 0.2 * exp(-1.0 / 288.0));
+    value("bloch-norm",
+          "largest abs(total probability - 1) over 1.2 periods, force 0.2 (limit 1e-10)", r.norm,
+          0.0);
+    static BlochChain chain;
+    (void)bloch_init(&chain, &still, (BlochPacket){6.0, 0.5 * PI});
+    for (int k = 0; k < 2000; k++) {
+        (void)bloch_step(&chain, dt);
+    }
+    value("bloch-free",
+          "mean position after 20 time units without force, wavenumber pi / 2 (theory 2 J t exp(-1 "
+          "/ (8 sigma^2)))",
+          bloch_position(&chain), 40.0 * exp(-1.0 / 288.0));
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1728,6 +1927,8 @@ int main(int argc, char **argv)
     fig_sl_adapter();
     fig_oscillator();
     fig_well();
+    fig_zener();
+    fig_bloch();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;
