@@ -14,6 +14,8 @@ Why the program is correct, from the repository alone: every law, formula and nu
 4. [The story: The Far Side](04-story.md) — the share the story may not change, shots and seals, battery and hours, scenes and choices, the bench
 5. [Two barriers: resonant tunnelling](05-double-barrier.md) — transfer matrices, the resonance condition, the Breit–Wigner line, width and lifetime, the packet experiment and its limits, the second experiment on screen
 6. [Two dimensions: the double slit](06-double-slit.md) — the alternating-direction Crank–Nicolson step and its unitarity and order, free 2D packets, the far screen and Fraunhofer, one slit and the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers, the third experiment on screen
+7. [The harmonic oscillator](07-oscillator.md) — the ladder of levels ω(n + ½) by Sturm bisection, the coherent state that swings with the classical particle without spreading, the kick
+8. [The finite square well](08-finite-well.md) — bound states as the roots of z tan z and −z cot z against √(z₀² − z²), how many a well holds, the grid's levels by Sturm bisection
 
 ## How the pieces depend on each other
 
@@ -67,6 +69,8 @@ flowchart TD
     S31 --> S34
     S32 --> S34
     S33 --> S34
+    S10 --> S35["S35 oscillator levels, coherent state"]
+    S35 --> S36["S36 finite square well"]
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -107,6 +111,8 @@ flowchart TD
 | S32 | Born's rule: particles one at a time build the fringes | [6](06-double-slit.md) | `figures/born.svg` | `src/slits.c#sl_particle`, `src/slits.c#sl_seed` | `tests/test_slits.c#test_particles` |
 | S33 | Hard walls reflect; absorbing layers remove; grid dispersion | [6](06-double-slit.md) | `figures/absorber.svg` | `src/wave2d.c#wave2_absorber` | `tests/theory_figs.c#absorb-layer` |
 | S34 | The double-slit experiment on screen | [6](06-double-slit.md) | `figures/sl-demo.svg`, mermaid | `src/slits.c#sl_reset`, `src/slits.c#sl_controls`, `src/slits.c#sl_launch`, `src/slits.c#sl_step`, `src/slits.c#sl_value`, `src/slits.c#sl_image`, `src/slits.c#sl_screen`, `src/slits.c#sl_screen_theory`, `src/slits.c#sl_screen_ideal`, `src/main.c#slits` | `tests/test_slits.c#test_controls`, `tests/test_slits.c#test_double_slit` |
+| S35 | Oscillator levels $\omega(n + \tfrac12)$; the coherent state follows the classical orbit | [7](07-oscillator.md) | `figures/oscillator-levels.svg`, `figures/oscillator-coherent.svg` | `src/oscillator.c#oscillator_levels`, `src/oscillator.c#oscillator_set_well`, `src/oscillator.c#oscillator_coherent`, `src/oscillator.c#oscillator_kick` | `tests/test_oscillator.c#test_levels_are_equally_spaced`, `tests/test_oscillator.c#test_coherent_state_follows_the_classical_orbit`, `tests/test_oscillator.c#test_kick_makes_the_moving_coherent_state`, `tests/theory_figs.c#osc-centre` |
+| S36 | Finite well: $z\tan z$, $-z\cot z = \sqrt{z_0^2 - z^2}$; $\lceil 2z_0/\pi\rceil$ bound states | [8](08-finite-well.md) | `figures/well-roots.svg`, `figures/well-count.svg` | `src/well.c#well_levels`, `src/well.c#well_count` | `tests/test_well.c#test_levels_are_the_roots`, `tests/test_well.c#test_number_of_states`, `tests/theory_figs.c#well-e4-30` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S03, S04, S08, S09, S11, S13 and S33 are covered only that way (S30 partly); turning them into assertions is a follow-up.
 
@@ -126,6 +132,6 @@ What the measurements made visible (none of it is changed here):
 
 ## Reading the source against this table
 
-Functions reviewed for this handbook: every declaration in `src/wave.h`, `src/observer.h`, `src/resonance.h`, `src/wave2d.h`, `src/slits.h`, `src/farside.h`, `src/render.h`, `src/svg.h` and `src/gif.h`; the static helpers `h_psi` in `src/wave.c` and `region` in `src/observer.c`; `headless` in `src/main.c`.
+Functions reviewed for this handbook: every declaration in `src/wave.h`, `src/observer.h`, `src/resonance.h`, `src/wave2d.h`, `src/slits.h`, `src/oscillator.h`, `src/well.h`, `src/farside.h`, `src/render.h`, `src/svg.h` and `src/gif.h`; the static helpers `h_psi` in `src/wave.c`, `count_below` in `src/oscillator.c`, `valid` and `count_below` in `src/well.c` and `region` in `src/observer.c`; `headless` in `src/main.c`.
 
 The solver and the program are unchanged by this handbook: it adds `tests/theory_figs.c`, `scripts/theory_check.py`, two Makefile targets and these pages. Page 4 was added with the story layer (`src/farside.c`), which leaves the solver unchanged too. Page 5 was added with the two-barrier experiment: it adds functions to `src/wave.c` and the adapter `src/resonance.c`, and leaves the existing functions, outputs and figures byte for byte unchanged. Page 6 was added with the double slit: a separate 2D solver `src/wave2d.c` and the adapter `src/slits.c`; the 1D solver, its outputs and the earlier figures are unchanged byte for byte.

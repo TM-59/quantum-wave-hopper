@@ -3,11 +3,13 @@
  * same solver (src/wave.c) and browser adapter (src/observer.c) the program uses; nothing here
  * changes them. */
 #include "../src/observer.h"
+#include "../src/oscillator.h"
 #include "../src/resonance.h"
 #include "../src/slits.h"
 #include "../src/svg.h"
 #include "../src/wave.h"
 #include "../src/wave2d.h"
+#include "../src/well.h"
 
 #include <complex.h>
 #include <math.h>
@@ -1576,6 +1578,112 @@ static void fig_sl_adapter(void)
          "probability", n, s, 2);
 }
 
+/* S35: the harmonic oscillator, the grid levels against omega (n + 1/2) and a coherent state
+ * against the classical orbit. */
+static void fig_oscillator(void)
+{
+    double levels[10];
+    Grid lg = {1001, -10.0, 0.02, 0.0};
+    if (oscillator_levels(lg, 1.0, (LevelsOut){10, levels}) != 0) {
+        exit(1);
+    }
+    int n = 0;
+    for (int k = 0; k < 10; k++, n++) {
+        xs[n] = (float)k;
+        ya[n] = (float)levels[k];
+        yb[n] = (float)(k + 0.5);
+    }
+    value("osc-e0", "lowest grid level, omega = 1, dx = 0.02 (theory 1/2)", levels[0], 0.5);
+    value("osc-e9", "tenth grid level, omega = 1, dx = 0.02 (theory 19/2)", levels[9], 9.5);
+    value("osc-spacing", "E_9 - E_8, omega = 1 (theory 1)", levels[9] - levels[8], 1.0);
+    Series sl[] = {{"oscillator_levels", ya, "#1f77b4"}, {"omega (n + 1/2)", yb, "#d62728"}};
+    plot("oscillator-levels.svg", "Harmonic oscillator: the ten lowest levels", "n", "energy E_n",
+         n, sl, 2);
+
+    Wave w;
+    if (wave_init(&w, (Grid){1921, -12.0, 0.0125, 0.002}) != 0) {
+        exit(1);
+    }
+    oscillator_set_well(&w, 1.0);
+    oscillator_coherent(&w, 1.0, 3.0, 0.0);
+    double worst_x = 0.0, worst_v = 0.0;
+    n = 0;
+    for (int step = 0; step * w.dt <= 4.0 * PI + 1e-9; step++) {
+        double t = step * w.dt, x = wave_mean_x(&w), var = wave_variance_x(&w);
+        worst_x = fmax(worst_x, fabs(x - 3.0 * cos(t)));
+        worst_v = fmax(worst_v, fabs(var - 0.5));
+        if (step % 50 == 0) {
+            xs[n] = (float)t;
+            ya[n] = (float)x;
+            yb[n] = (float)(3.0 * cos(t));
+            yc[n] = (float)(10.0 * (var - 0.5));
+            n++;
+        }
+        wave_step(&w);
+    }
+    wave_free(&w);
+    value("osc-centre", "largest abs(<x> - 3 cos t) over two periods, x0 = 3 (limit 0.03)", worst_x,
+          0.0);
+    value("osc-width", "largest abs(variance - 1/2) over two periods (limit 0.005)", worst_v, 0.0);
+    Series sc[] = {{"<x>, Crank-Nicolson", ya, "#1f77b4"},
+                   {"3 cos t", yb, "#d62728"},
+                   {"10 x (variance - 1/2)", yc, "#2ca02c"}};
+    plot("oscillator-coherent.svg", "Coherent state started at x = 3: centre and width", "time",
+         "position", n, sc, 3);
+}
+
+/* S36: the finite square well, the graphical solution of the even and odd equations with the
+ * grid's levels, and the number of bound states against the depth. */
+static void fig_well(void)
+{
+    const Grid grid = {4001, -10.0 + 0.0025, 0.005, 0.0};
+    WellSpec w = {30.0, 1.0};
+    double z0 = sqrt(2.0 * w.depth), levels[5];
+    if (well_levels(grid, w, (LevelsOut){5, levels}) != 0) {
+        exit(1);
+    }
+    static float yd[MAXN];
+    int n = 0;
+    for (int i = 1; i < 400; i++, n++) {
+        double z = z0 * i / 400.0;
+        xs[n] = (float)z;
+        ya[n] = (float)fmin(fmax(z * tan(z), 0.0), 10.0);
+        yb[n] = (float)fmin(fmax(-z / tan(z), 0.0), 10.0);
+        yc[n] = (float)sqrt(z0 * z0 - z * z);
+        /* the grid's levels as spikes at their z = sqrt(2 (E + V0)) */
+        yd[n] = 0.0f;
+        for (int k = 0; k < 5; k++) {
+            double zk = sqrt(2.0 * (levels[k] + w.depth));
+            if (fabs(z - zk) < 0.5 * z0 / 400.0) {
+                yd[n] = 10.0f;
+            }
+        }
+    }
+    Series sg[] = {{"z tan z (even)", ya, "#1f77b4"},
+                   {"-z cot z (odd)", yb, "#2ca02c"},
+                   {"sqrt(z0^2 - z^2)", yc, "#d62728"},
+                   {"grid levels", yd, "#7f7f7f"}};
+    plot("well-roots.svg", "Finite well, V0 = 30, a = 1: the roots and the grid's levels", "z",
+         "value", n, sg, 4);
+    value("well-e0-30",
+          "lowest bound state, V0 = 30, a = 1, dx = 0.005 (theory -29.033494, the root)", levels[0],
+          -29.033494);
+    value("well-e4-30", "fifth bound state, same well (theory -6.973316, the root)", levels[4],
+          -6.973316);
+    n = 0;
+    for (int i = 1; i <= 120; i++, n++) {
+        double depth = 0.5 * i, z = sqrt(2.0 * depth);
+        xs[n] = (float)z;
+        ya[n] = (float)well_count(grid, (WellSpec){depth, 1.0});
+        yb[n] = (float)ceil(2.0 * z / PI);
+    }
+    Series sc[] = {{"well_count", ya, "#1f77b4"}, {"ceil(2 z0 / pi)", yb, "#d62728"}};
+    plot("well-count.svg", "Bound states against well strength z0 = a sqrt(2 V0)", "z0",
+         "bound states", n, sc, 2);
+    value("well-count-60", "bound states, V0 = 60, a = 1 (theory ceil(2 sqrt(120) / pi) = 7)",
+          well_count(grid, (WellSpec){60.0, 1.0}), 7.0);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1618,6 +1726,8 @@ int main(int argc, char **argv)
     fig_one_slit();
     fig_absorber();
     fig_sl_adapter();
+    fig_oscillator();
+    fig_well();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

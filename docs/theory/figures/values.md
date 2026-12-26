@@ -130,3 +130,11 @@ Units: hbar = m = 1. The last column is the relative error; where the theory col
 | `sl-steps` | steps of the default run (lambda 2.5): until a free packet's centre would be at x = 9 (theory ceil(21 / v_g / dt)) | 436 | 436 | 0.00e+00 |
 | `sl-clamp-lambda` | wavelength after asking for 9 (theory 4: clamped) | 4 | 4 | 0.00e+00 |
 | `sl-clamp-width` | slit width after asking for 9 with the separation clamped to 4 (theory 3.0: at least 1 of wall between) | 3 | 3 | 0.00e+00 |
+| `osc-e0` | lowest grid level, omega = 1, dx = 0.02 (theory 1/2) | 0.4999875 | 0.5 | 2.50e-05 |
+| `osc-e9` | tenth grid level, omega = 1, dx = 0.02 (theory 19/2) | 9.497737 | 9.5 | 2.38e-04 |
+| `osc-spacing` | E_9 - E_8, omega = 1 (theory 1) | 0.99954985 | 1 | 4.50e-04 |
+| `osc-centre` | largest abs(<x> - 3 cos t) over two periods, x0 = 3 (limit 0.03) | 0.0047423705 | 0 | 4.74e-03 |
+| `osc-width` | largest abs(variance - 1/2) over two periods (limit 0.005) | 0.0017668714 | 0 | 1.77e-03 |
+| `well-e0-30` | lowest bound state, V0 = 30, a = 1, dx = 0.005 (theory -29.033494, the root) | -29.033538 | -29.033494 | 1.53e-06 |
+| `well-e4-30` | fifth bound state, same well (theory -6.973316, the root) | -6.9754828 | -6.973316 | 3.11e-04 |
+| `well-count-60` | bound states, V0 = 60, a = 1 (theory ceil(2 sqrt(120) / pi) = 7) | 7 | 7 | 0.00e+00 |

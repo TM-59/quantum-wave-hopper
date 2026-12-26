@@ -4,7 +4,7 @@ LDLIBS  += -lm
 # The terminal mode of src/main.c is POSIX; the feature macro is set here because a name starting
 # with an underscore and a capital letter is reserved inside the program.
 POSIX   := -D_POSIX_C_SOURCE=200809L
-SRC     := src/wave.c src/svg.c src/render.c src/gif.c src/wave2d.c src/slits.c
+SRC     := src/wave.c src/svg.c src/render.c src/gif.c src/wave2d.c src/slits.c src/oscillator.c src/well.c
 EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4216
@@ -40,8 +40,16 @@ story_bench: $(FARSIDE) tests/story_bench.c $(FARSIDE_H)
 	$(CC) $(CFLAGS) -o $@ $(FARSIDE) tests/story_bench.c $(LDLIBS)
 
 # The story rows are compared byte for byte; the CI runs them with the Debian 13 toolchain of the Dockerfile.
-test: test_wave test_gif test_observer test_resonance test_slits test_farside story_bench
+test_oscillator: src/wave.c src/oscillator.c tests/test_oscillator.c src/wave.h src/oscillator.h
+	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
+
+test_well: src/well.c tests/test_well.c src/well.h src/oscillator.h src/wave.h
+	$(CC) $(CFLAGS) -o $@ src/well.c tests/test_well.c $(LDLIBS)
+
+test: test_wave test_oscillator test_well test_gif test_observer test_resonance test_slits test_farside story_bench
 	./test_wave
+	./test_oscillator
+	./test_well
 	./test_gif
 	./test_observer
 	./test_resonance
@@ -100,7 +108,7 @@ plots: quantum-wave-hopper
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: src/wave.c src/observer.c src/resonance.c src/wave2d.c src/slits.c src/svg.c tests/theory_figs.c src/wave.h src/observer.h src/resonance.h src/wave2d.h src/slits.h src/svg.h
+theory_figs: src/wave.c src/observer.c src/resonance.c src/wave2d.c src/slits.c src/svg.c src/oscillator.c src/well.c tests/theory_figs.c src/oscillator.h src/well.h src/wave.h src/observer.h src/resonance.h src/wave2d.h src/slits.h src/svg.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 theory-figs: theory_figs
@@ -112,7 +120,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f quantum-wave-hopper test_wave test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
+	rm -f quantum-wave-hopper test_wave test_oscillator test_well test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----
@@ -122,7 +130,7 @@ TM_TEST_PYTHON ?= python3.14
 TM_TEST_CMAKE ?= cmake
 TM_TEST_CTEST ?= ctest
 TM_TEST_NPM_CACHE ?= $(HOME)/.npm
-TM_UNIT_BINS := test_wave test_gif test_observer test_resonance test_slits test_farside story_bench
+TM_UNIT_BINS := test_wave test_oscillator test_well test_gif test_observer test_resonance test_slits test_farside story_bench
 
 .PHONY: test-unit check test-trace test-perf test-e2e tm-ctest tm-deps test-tm-unit test-tm-trace test-tm-perf test-tm-e2e
 test-unit:
