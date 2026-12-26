@@ -108,7 +108,7 @@ plots: quantum-wave-hopper
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
-theory_figs: src/wave.c src/observer.c src/resonance.c src/wave2d.c src/slits.c src/svg.c src/oscillator.c tests/theory_figs.c src/oscillator.h src/wave.h src/observer.h src/resonance.h src/wave2d.h src/slits.h src/svg.h
+theory_figs: src/wave.c src/observer.c src/resonance.c src/wave2d.c src/slits.c src/svg.c src/oscillator.c src/well.c tests/theory_figs.c src/oscillator.h src/well.h src/wave.h src/observer.h src/resonance.h src/wave2d.h src/slits.h src/svg.h
 	$(CC) $(CFLAGS) -o $@ $(filter %.c,$^) $(LDLIBS)
 
 theory-figs: theory_figs
