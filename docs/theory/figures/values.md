@@ -135,3 +135,6 @@ Units: hbar = m = 1. The last column is the relative error; where the theory col
 | `osc-spacing` | E_9 - E_8, omega = 1 (theory 1) | 0.99954985 | 1 | 4.50e-04 |
 | `osc-centre` | largest abs(<x> - 3 cos t) over two periods, x0 = 3 (limit 0.03) | 0.0047423705 | 0 | 4.74e-03 |
 | `osc-width` | largest abs(variance - 1/2) over two periods (limit 0.005) | 0.0017668714 | 0 | 1.77e-03 |
+| `well-e0-30` | lowest bound state, V0 = 30, a = 1, dx = 0.005 (theory -29.033494, the root) | -29.033538 | -29.033494 | 1.53e-06 |
+| `well-e4-30` | fifth bound state, same well (theory -6.973316, the root) | -6.9754828 | -6.973316 | 3.11e-04 |
+| `well-count-60` | bound states, V0 = 60, a = 1 (theory ceil(2 sqrt(120) / pi) = 7) | 7 | 7 | 0.00e+00 |

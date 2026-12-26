@@ -9,6 +9,7 @@
 #include "../src/svg.h"
 #include "../src/wave.h"
 #include "../src/wave2d.h"
+#include "../src/well.h"
 
 #include <complex.h>
 #include <math.h>
@@ -1631,6 +1632,58 @@ static void fig_oscillator(void)
          "position", n, sc, 3);
 }
 
+/* S36: the finite square well, the graphical solution of the even and odd equations with the
+ * grid's levels, and the number of bound states against the depth. */
+static void fig_well(void)
+{
+    const Grid grid = {4001, -10.0 + 0.0025, 0.005, 0.0};
+    WellSpec w = {30.0, 1.0};
+    double z0 = sqrt(2.0 * w.depth), levels[5];
+    if (well_levels(grid, w, (LevelsOut){5, levels}) != 0) {
+        exit(1);
+    }
+    static float yd[MAXN];
+    int n = 0;
+    for (int i = 1; i < 400; i++, n++) {
+        double z = z0 * i / 400.0;
+        xs[n] = (float)z;
+        ya[n] = (float)fmin(fmax(z * tan(z), 0.0), 10.0);
+        yb[n] = (float)fmin(fmax(-z / tan(z), 0.0), 10.0);
+        yc[n] = (float)sqrt(z0 * z0 - z * z);
+        /* the grid's levels as spikes at their z = sqrt(2 (E + V0)) */
+        yd[n] = 0.0f;
+        for (int k = 0; k < 5; k++) {
+            double zk = sqrt(2.0 * (levels[k] + w.depth));
+            if (fabs(z - zk) < 0.5 * z0 / 400.0) {
+                yd[n] = 10.0f;
+            }
+        }
+    }
+    Series sg[] = {{"z tan z (even)", ya, "#1f77b4"},
+                   {"-z cot z (odd)", yb, "#2ca02c"},
+                   {"sqrt(z0^2 - z^2)", yc, "#d62728"},
+                   {"grid levels", yd, "#7f7f7f"}};
+    plot("well-roots.svg", "Finite well, V0 = 30, a = 1: the roots and the grid's levels", "z",
+         "value", n, sg, 4);
+    value("well-e0-30",
+          "lowest bound state, V0 = 30, a = 1, dx = 0.005 (theory -29.033494, the root)", levels[0],
+          -29.033494);
+    value("well-e4-30", "fifth bound state, same well (theory -6.973316, the root)", levels[4],
+          -6.973316);
+    n = 0;
+    for (int i = 1; i <= 120; i++, n++) {
+        double depth = 0.5 * i, z = sqrt(2.0 * depth);
+        xs[n] = (float)z;
+        ya[n] = (float)well_count(grid, (WellSpec){depth, 1.0});
+        yb[n] = (float)ceil(2.0 * z / PI);
+    }
+    Series sc[] = {{"well_count", ya, "#1f77b4"}, {"ceil(2 z0 / pi)", yb, "#d62728"}};
+    plot("well-count.svg", "Bound states against well strength z0 = a sqrt(2 V0)", "z0",
+         "bound states", n, sc, 2);
+    value("well-count-60", "bound states, V0 = 60, a = 1 (theory ceil(2 sqrt(120) / pi) = 7)",
+          well_count(grid, (WellSpec){60.0, 1.0}), 7.0);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1674,6 +1727,7 @@ int main(int argc, char **argv)
     fig_absorber();
     fig_sl_adapter();
     fig_oscillator();
+    fig_well();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;
