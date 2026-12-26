@@ -13,7 +13,7 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
   then enable Emscripten and run `make web && node scripts/smoke.cjs` locally.
 - The theory handbook is `docs/theory/`. `make theory-figs` regenerates the figures and the table of measured values from `tests/theory_figs.c`, and `make theory-check`
   fails on gaps in the coverage table (statement → page → figure → function → test), broken links, vanished function names and public functions not listed. When adding a law or rule, add its page, figure and table row in the same PR.
-  Keep the "36 statements" in the README equal to the number of rows in the table.
+  Keep the "37 statements" in the README equal to the number of rows in the table.
 - On phones (width 720px or less, height 500px or less, touch first), every text in the DOM and on the canvas is 14 CSS px or more, and controls are 44 CSS px or more. `make smoke` measures at 390×844 and 844×390. `window.__tmGate` is read only.
 - Format, lint and type-check with `make fmt` / `make check-style` (clang-format, clang-tidy, -Werror, Ruff, mypy strict, Biome, tsc --checkJs; versions in uv.lock and package-lock.json). No suppression comments or exclusions.
   `web/physics.d.mts` holds the types of `dist/physics.mjs` made by `make web` (kept by hand in step with EXPORTED_FUNCTIONS in the Makefile and the C declarations). On machines where the C library headers are not in the default place, use `TIDY_EXTRA="-isystem <dir>"`.
@@ -28,6 +28,10 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
 ## Finite square well (issue #102)
 
 - `src/well.c` finds the bound states of the grid Hamiltonian with a square well by Sturm bisection. Only `./quantum-wave-hopper --well` and page 8 of the handbook (S36) use it.
+
+## Landau–Zener transition (issue #106)
+
+- `src/zener.c` integrates a two-level system swept through an avoided crossing (the exact exponential of H at the middle of each step) and measures the jump probability. Only `./quantum-wave-hopper --sweep` and page 9 of the handbook (S37) use it.
 
 ## Double barrier (M2, issue #2)
 

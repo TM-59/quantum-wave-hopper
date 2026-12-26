@@ -10,6 +10,7 @@
 #include "../src/wave.h"
 #include "../src/wave2d.h"
 #include "../src/well.h"
+#include "../src/zener.h"
 
 #include <complex.h>
 #include <math.h>
@@ -1684,6 +1685,93 @@ static void fig_well(void)
           well_count(grid, (WellSpec){60.0, 1.0}), 7.0);
 }
 
+/* The Landau-Zener formula for the jump probability. */
+static double zener_formula(const ZenerSpec *spec)
+{
+    return exp(-2.0 * PI * spec->gap * spec->gap / spec->rate);
+}
+
+static void fig_zener(void)
+{
+    const double reach = 200.0;
+    const int steps = 80000;
+    int n = 0;
+    for (int i = 1; i <= 110; i++, n++) {
+        const ZenerSpec spec = {1.0, 1.0 / (0.02 * i)};
+        xs[n] = (float)(0.02 * i);
+        ya[n] = (float)log10(zener_sweep(&spec, reach, steps));
+        yb[n] = (float)log10(zener_formula(&spec));
+    }
+    Series sp[] = {{"integrated sweep", ya, "#1f77b4"}, {"exp(-2 pi g^2 / v)", yb, "#d62728"}};
+    plot("zener-probability.svg", "Probability of jumping the gap (gap g, sweep rate v)", "g^2 / v",
+         "log10 jump probability", n, sp, 2);
+    const ZenerSpec cases[] = {{1.0, 1.0},  {1.0, 2.0},   {1.0, 5.0}, {1.0, 10.0},
+                               {1.0, 20.0}, {1.0, 100.0}, {0.5, 3.0}, {2.0, 3.0}};
+    double worst = 0.0;
+    for (int i = 0; i < 8; i++) {
+        worst = fmax(worst, fabs(zener_sweep(&cases[i], reach * cases[i].gap, steps) -
+                                 zener_formula(&cases[i])));
+    }
+    value("zener-p-1", "jump probability, gap 1, rate 1 (theory exp(-2 pi))",
+          zener_sweep(&cases[0], reach, steps), zener_formula(&cases[0]));
+    value("zener-p-2", "the same at rate 2 (theory exp(-pi))", zener_sweep(&cases[1], reach, steps),
+          zener_formula(&cases[1]));
+    value("zener-p-10", "the same at rate 10 (theory exp(-pi / 5))",
+          zener_sweep(&cases[3], reach, steps), zener_formula(&cases[3]));
+    value("zener-p-100", "the same at rate 100 (theory exp(-pi / 50))",
+          zener_sweep(&cases[5], reach, steps), zener_formula(&cases[5]));
+    value("zener-worst",
+          "largest abs(jump probability - formula) over the eight sweeps of the test (limit 1e-4)",
+          worst, 0.0);
+    const ZenerSpec base = {1.0, 3.0}, doubled = {2.0, 12.0}, slow = {1.0, 0.2};
+    value("zener-ratio", "jump probability at gap 2, rate 12 (theory: the same at gap 1, rate 3)",
+          zener_sweep(&doubled, 2.0 * reach, steps), zener_sweep(&base, reach, steps));
+    value("zener-slow", "jump probability at rate 0.2 (theory exp(-10 pi), limit 1e-6)",
+          zener_sweep(&slow, reach, steps), 0.0);
+    value("zener-reach-50",
+          "abs(jump probability - formula) at rate 10 when the sweep ends 50 gaps apart, not 200",
+          fabs(zener_sweep(&cases[3], 50.0, steps) - zener_formula(&cases[3])), 0.0);
+
+    const double rates[2] = {2.0, 10.0};
+    float *ys[2] = {ya, yb};
+    double norm_error = 0.0;
+    for (int m = 0; m < 2; m++) {
+        const ZenerSpec spec = {1.0, rates[m]};
+        ZenerState s;
+        double now = -reach / rates[m];
+        (void)zener_lower(&spec, now, &s);
+        n = 0;
+        for (int i = 0; i <= 320; i++, n++) {
+            double to = (-40.0 + 0.25 * i) / rates[m];
+            (void)zener_advance(&spec, (ZenerSpan){now, to, i == 0 ? 40000 : 200}, &s);
+            now = to;
+            xs[n] = (float)(rates[m] * now);
+            ys[m][n] = (float)zener_upper(&spec, now, &s);
+        }
+        norm_error = fmax(norm_error, fabs(zener_norm(&s) - 1.0));
+    }
+    Series st[] = {{"rate 2", ya, "#1f77b4"}, {"rate 10", yb, "#ff7f0e"}};
+    plot("zener-passage.svg", "Weight on the upper level during the sweep (gap 1)",
+         "distance between the uncoupled energies, v t", "weight on the upper level", n, st, 2);
+    value("zener-norm",
+          "abs(total probability - 1) after the two sweeps of the figure (limit 1e-12)", norm_error,
+          0.0);
+
+    n = 0;
+    for (int i = 0; i <= 90; i++, n++) {
+        double vt = -3.0 + 0.1 * i;
+        xs[n] = (float)vt;
+        ya[n] = (float)hypot(0.5 * vt, 1.0);
+        yb[n] = (float)-hypot(0.5 * vt, 1.0);
+        yc[n] = (float)(0.5 * vt);
+    }
+    Series sl[] = {{"upper level", ya, "#1f77b4"},
+                   {"lower level", yb, "#ff7f0e"},
+                   {"uncoupled state 0", yc, "#7f7f7f"}};
+    plot("zener-levels.svg", "The avoided crossing (gap 1): the levels never meet",
+         "distance between the uncoupled energies, v t", "energy", n, sl, 3);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1728,6 +1816,7 @@ int main(int argc, char **argv)
     fig_sl_adapter();
     fig_oscillator();
     fig_well();
+    fig_zener();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

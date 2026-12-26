@@ -138,3 +138,12 @@ Units: hbar = m = 1. The last column is the relative error; where the theory col
 | `well-e0-30` | lowest bound state, V0 = 30, a = 1, dx = 0.005 (theory -29.033494, the root) | -29.033538 | -29.033494 | 1.53e-06 |
 | `well-e4-30` | fifth bound state, same well (theory -6.973316, the root) | -6.9754828 | -6.973316 | 3.11e-04 |
 | `well-count-60` | bound states, V0 = 60, a = 1 (theory ceil(2 sqrt(120) / pi) = 7) | 7 | 7 | 0.00e+00 |
+| `zener-p-1` | jump probability, gap 1, rate 1 (theory exp(-2 pi)) | 0.0018674376 | 0.0018674427 | 2.74e-06 |
+| `zener-p-2` | the same at rate 2 (theory exp(-pi)) | 0.043213917 | 0.043213918 | 3.90e-08 |
+| `zener-p-10` | the same at rate 10 (theory exp(-pi / 5)) | 0.53348695 | 0.53348809 | 2.14e-06 |
+| `zener-p-100` | the same at rate 100 (theory exp(-pi / 50)) | 0.93909878 | 0.93910137 | 2.76e-06 |
+| `zener-worst` | largest abs(jump probability - formula) over the eight sweeps of the test (limit 1e-4) | 3.6723426e-06 | 0 | 3.67e-06 |
+| `zener-ratio` | jump probability at gap 2, rate 12 (theory: the same at gap 1, rate 3) | 0.12314426 | 0.12314426 | 0.00e+00 |
+| `zener-slow` | jump probability at rate 0.2 (theory exp(-10 pi), limit 1e-6) | 9.9884968e-14 | 0 | 9.99e-14 |
+| `zener-reach-50` | abs(jump probability - formula) at rate 10 when the sweep ends 50 gaps apart, not 200 | 0.0001048944 | 0 | 1.05e-04 |
+| `zener-norm` | abs(total probability - 1) after the two sweeps of the figure (limit 1e-12) | 6.7057471e-14 | 0 | 6.71e-14 |
